@@ -1,6 +1,12 @@
 {
   "name": "lumastudio-api-hub",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "description": "Zero-dependency SSRF-safe REST API & Live Personalized Audit Report Engine for Shopify GMC/EAA/LCP, SEO/GEO llms.txt, DNS SPF/DMARC, Tech Stack, PII Redaction & Payment Fees (RapidAPI & Agency Outreach Ready)."
 }

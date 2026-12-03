@@ -35,6 +35,25 @@ const server = http.createServer(async (req, res) => {
     req.body = Buffer.concat(chunks).toString('utf-8');
   }
 
+  if (u.pathname === '/health') {
+    res.status(200).json({ ok: true, service: 'lumastudio-api-hub', version: '1.1.0' });
+    return;
+  }
+  const ROUTE_TO_ACTION = {
+    '/api/audit-shopify': 'audit-shopify',
+    '/api/audit-seo': 'audit-seo',
+    '/api/audit-geo': 'audit-geo',
+    '/api/audit-dns': 'audit-dns',
+    '/api/detect-tech': 'detect-tech',
+    '/api/full-audit': 'full-audit',
+    '/api/redact-pii': 'redact-pii',
+    '/api/restore-pii': 'restore-pii',
+    '/api/calc-fees': 'calc-fees',
+  };
+  if (ROUTE_TO_ACTION[u.pathname]) {
+    req.query.action = ROUTE_TO_ACTION[u.pathname];
+    return runHandler(req, res);
+  }
   if (u.pathname === '/api/run') return runHandler(req, res);
   if (u.pathname === '/api/openapi' || u.pathname === '/api/openapi.json') return openapiHandler(req, res);
   if (u.pathname === '/' || u.pathname === '/index.html') {
@@ -45,4 +64,4 @@ const server = http.createServer(async (req, res) => {
   res.status(404).json({ ok: false, error: 'Not found' });
 });
 
-server.listen(PORT, () => console.log(`LumaStudio API Hub listening on :${PORT}`));
+server.listen(PORT, '0.0.0.0', () => console.log(`LumaStudio API Hub listening on 0.0.0.0:${PORT}`));
