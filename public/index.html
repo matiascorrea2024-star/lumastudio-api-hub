@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LumaStudio Live Store, SEO/GEO, EU EAA &amp; DNS Audit Engine</title>
+  <meta name="description" content="Instant zero-browser live audit for Shopify Google Merchant Center schema, EU EAA / WCAG 2.2, Mobile Hero LCP, AI Search (GEO / llms.txt), DNS SPF/DMARC, and 75+ tech stack signals." />
+  <style>
+    :root { --bg:#0b1020; --card:#131a2e; --border:#253154; --txt:#f1f5f9; --muted:#94a3b8; --accent:#38bdf8; --ok:#22c55e; --warn:#f59e0b; --bad:#ef4444; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--txt); line-height:1.55; }
+    .wrap { max-width:980px; margin:0 auto; padding:32px 18px 64px; }
+    .badge { display:inline-block; padding:4px 10px; border-radius:999px; background:#1e293b; color:var(--accent); font-size:12px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; }
+    h1 { font-size:clamp(26px,4vw,38px); margin:12px 0 8px; letter-spacing:-.02em; }
+    .sub { color:var(--muted); margin:0 0 24px; max-width:740px; }
+    .bar { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:24px; }
+    input[type=url], input[type=text] { flex:1; min-width:240px; padding:14px 16px; border-radius:10px; border:1px solid var(--border); background:#0f172a; color:#fff; font-size:16px; }
+    button { padding:14px 22px; border-radius:10px; border:0; background:var(--accent); color:#04101f; font-weight:700; font-size:15px; cursor:pointer; }
+    button:disabled { opacity:.6; cursor:wait; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; margin:20px 0; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px; }
+    .k { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
+    .v { font-size:28px; font-weight:800; margin:6px 0 2px; }
+    .ok { color:var(--ok); } .warn { color:var(--warn); } .bad { color:var(--bad); }
+    ul { margin:8px 0 0; padding-left:18px; }
+    li { margin-bottom:6px; color:#e2e8f0; }
+    .cta-box { background:linear-gradient(135deg,#132242,#1b2c4e); border:1px solid #38bdf866; border-radius:16px; padding:22px; margin-top:26px; display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; }
+    .btn-link { display:inline-block; padding:12px 18px; border-radius:10px; text-decoration:none; font-weight:700; font-size:14px; }
+    .btn-primary { background:var(--accent); color:#04101f; }
+    .btn-ghost { border:1px solid var(--border); color:#e2e8f0; background:#0f172a; }
+    pre { background:#060a14; border:1px solid var(--border); border-radius:10px; padding:14px; overflow:auto; max-height:360px; font-size:12px; color:#cbd5e1; }
+    .hidden { display:none; }
+    .foot { margin-top:36px; font-size:13px; color:var(--muted); display:flex; gap:16px; flex-wrap:wrap; }
+    .foot a { color:var(--accent); text-decoration:none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <span class="badge">LumaStudio Live Audit API v1.0</span>
+    <h1>Live Shopify GMC, EU EAA, GEO &amp; DNS Audit</h1>
+    <p class="sub">Enter any store or domain to run a real-time, zero-browser technical audit across Google Merchant Center JSON-LD, EU EAA / WCAG 2.2 signals, AI Search (<code>/llms.txt</code> + AI crawlers), DNS SPF/DMARC deliverability, and 75+ tech stack fingerprints.</p>
+
+    <form id="auditForm" class="bar">
+      <input id="urlInput" type="text" placeholder="https://example-store.com" required />
+      <button id="runBtn" type="submit">Run Live Audit</button>
+    </form>
+
+    <div id="status" class="sub"></div>
+
+    <div id="results" class="hidden">
+      <div class="grid">
+        <div class="card"><div class="k">Shopify / GMC / EAA Score</div><div id="sShop" class="v">--</div><div id="sShopMeta" class="k"></div></div>
+        <div class="card"><div class="k">AI Search (GEO) Score</div><div id="sGeo" class="v">--</div><div id="sGeoMeta" class="k"></div></div>
+        <div class="card"><div class="k">DNS Deliverability</div><div id="sDns" class="v">--</div><div id="sDnsMeta" class="k"></div></div>
+        <div class="card"><div class="k">Detected Tech Stack</div><div id="sTech" class="v">--</div><div id="sTechMeta" class="k"></div></div>
+      </div>
+
+      <div class="card">
+        <div class="k">Priority Issues Found Live</div>
+        <ul id="issuesList"></ul>
+      </div>
+
+      <div class="cta-box">
+        <div>
+          <strong style="font-size:18px;">Want all findings fixed with native zero-bloat code?</strong>
+          <div class="sub" style="margin:4px 0 0;">Grab our one-time remediation packs (no monthly SaaS) or bulk-run 1,000+ domains via Apify / n8n.</div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a class="btn-link btn-primary" href="https://matiascorrea6.gumroad.com/l/pirmr" target="_blank" rel="noopener">All-Access Fix Bundle ($49)</a>
+          <a class="btn-link btn-ghost" href="https://matiascorrea6.gumroad.com/l/scpml" target="_blank" rel="noopener">6 n8n Agency Workflows ($29)</a>
+          <a class="btn-link btn-ghost" href="https://apify.com/lunastudio" target="_blank" rel="noopener">17 Bulk Apify Actors ($2-$5/1k)</a>
+        </div>
+      </div>
+
+      <details style="margin-top:20px;">
+        <summary style="cursor:pointer;color:var(--accent);font-weight:600;">View Full JSON API Response</summary>
+        <pre id="rawJson"></pre>
+      </details>
+    </div>
+
+    <div class="foot">
+      <a href="/api/openapi" target="_blank">OpenAPI 3.0 Spec (/api/openapi)</a>
+      <a href="/api/run?action=health" target="_blank">API Health</a>
+      <a href="https://github.com/matiascorrea2024-star/lumastudio-mcp-suite" target="_blank">Local MCP Server (GitHub)</a>
+      <a href="https://apify.com/lunastudio" target="_blank">Apify Store (17 Actors)</a>
+      <a href="https://matiascorrea2024-star.github.io/lumastudio-seo-tools/" target="_blank">Free Browser Tools Hub</a>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('auditForm');
+    const urlInput = document.getElementById('urlInput');
+    const runBtn = document.getElementById('runBtn');
+    const statusEl = document.getElementById('status');
+    const resultsEl = document.getElementById('results');
+
+    function cls(n) { return n >= 80 ? 'ok' : n >= 55 ? 'warn' : 'bad'; }
+
+    async function runAudit(rawUrl) {
+      let target = rawUrl.trim();
+      if (!target) return;
+      if (!/^https?:\/\//i.test(target)) target = 'https://' + target;
+      urlInput.value = target;
+      runBtn.disabled = true;
+      statusEl.textContent = 'Running live SSRF-safe HTTP & DNS audit for ' + target + '...';
+      resultsEl.classList.add('hidden');
+      try {
+        const res = await fetch('/api/run?action=full-audit&url=' + encodeURIComponent(target));
+        const d = await res.json();
+        const sh = d.shopifyGmcEaa || {};
+        const geo = d.geoAiReadiness || {};
+        const dns = d.dnsDeliverability || {};
+        const tech = d.techStack || {};
+
+        const sScore = sh.overallScore ?? sh.score ?? 0;
+        const gScore = geo.geoScore ?? geo.score ?? 0;
+        const dScore = dns.deliverabilityScore ?? dns.score ?? (dns.dmarc?.present && dns.spf?.present ? 90 : 50);
+
+        document.getElementById('sShop').textContent = sh.ok ? sScore + '/100' : 'ERR';
+        document.getElementById('sShop').className = 'v ' + (sh.ok ? cls(sScore) : 'bad');
+        document.getElementById('sShopMeta').textContent = sh.isShopify ? 'Shopify Store Detected' : 'Web Store / Site';
+
+        document.getElementById('sGeo').textContent = geo.ok ? gScore + '/100' : 'ERR';
+        document.getElementById('sGeo').className = 'v ' + (geo.ok ? cls(gScore) : 'bad');
+        document.getElementById('sGeoMeta').textContent = geo.llmsTxt?.present ? '/llms.txt present' : '/llms.txt missing';
+
+        document.getElementById('sDns').textContent = dns.ok ? dScore + '/100' : 'ERR';
+        document.getElementById('sDns').className = 'v ' + (dns.ok ? cls(dScore) : 'bad');
+        document.getElementById('sDnsMeta').textContent = (dns.spf?.present ? 'SPF OK' : 'No SPF') + ' · ' + (dns.dmarc?.present ? 'DMARC ' + (dns.dmarc.policy || 'OK') : 'No DMARC');
+
+        const stackArr = tech.technologies || tech.detected || [];
+        document.getElementById('sTech').textContent = stackArr.length + ' tools';
+        document.getElementById('sTech').className = 'v ok';
+        document.getElementById('sTechMeta').textContent = stackArr.slice(0, 4).map(t => typeof t === 'string' ? t : t.name).join(', ') || 'Custom / Minimal';
+
+        const issues = [];
+        for (const x of (sh.issues || [])) issues.push('[GMC/EAA] ' + (typeof x === 'string' ? x : JSON.stringify(x)));
+        for (const x of (geo.issues || geo.recommendations || [])) issues.push('[GEO] ' + (typeof x === 'string' ? x : JSON.stringify(x)));
+        for (const x of (dns.issues || [])) issues.push('[DNS] ' + (typeof x === 'string' ? x : JSON.stringify(x)));
+
+        const ul = document.getElementById('issuesList');
+        ul.innerHTML = '';
+        (issues.length ? issues : ['No critical static issues flagged on this URL.']).forEach(msg => {
+          const li = document.createElement('li');
+          li.textContent = msg;
+          ul.appendChild(li);
+        });
+
+        document.getElementById('rawJson').textContent = JSON.stringify(d, null, 2);
+        resultsEl.classList.remove('hidden');
+        statusEl.textContent = 'Live audit complete (' + (d.auditedAt || '') + '). Shareable link ready.';
+        const u = new URL(window.location.href);
+        u.searchParams.set('url', target);
+        window.history.replaceState({}, '', u.toString());
+      } catch (err) {
+        statusEl.textContent = 'Audit failed: ' + err.message;
+      } finally {
+        runBtn.disabled = false;
+      }
+    }
+
+    form.addEventListener('submit', (e) => { e.preventDefault(); runAudit(urlInput.value); });
+    const qp = new URLSearchParams(window.location.search).get('url');
+    if (qp) runAudit(qp);
+  </script>
+</body>
+</html>
