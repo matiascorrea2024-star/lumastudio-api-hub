@@ -8,6 +8,12 @@ import {
   restorePii,
   calcPaymentFees,
 } from '../lib/tools.js';
+import {
+  extractContacts,
+  urlToMarkdown,
+  auditSecurityHeaders,
+  extractProducts,
+} from '../lib/extras.js';
 
 function checkRapidSecret(req) {
   const expected = process.env.RAPIDAPI_PROXY_SECRET;
@@ -115,6 +121,28 @@ export default async function handler(req, res) {
       const mode = body.mode || (req.query && req.query.mode) || 'forward';
       const cogs = Number(body.cogs ?? (req.query && req.query.cogs) ?? 0);
       return res.status(200).json(calcPaymentFees({ platform, amount, mode, cogs }));
+    }
+
+    if (action === 'extract-contacts') {
+      if (!url) return res.status(400).json({ ok: false, error: 'Missing url parameter' });
+      return res.status(200).json(await extractContacts({ url }));
+    }
+
+    if (action === 'url-to-markdown') {
+      if (!url) return res.status(400).json({ ok: false, error: 'Missing url parameter' });
+      const maxChars = Number(body.maxChars ?? (req.query && req.query.maxChars) ?? 15000);
+      return res.status(200).json(await urlToMarkdown({ url, maxChars }));
+    }
+
+    if (action === 'audit-headers') {
+      if (!url) return res.status(400).json({ ok: false, error: 'Missing url parameter' });
+      return res.status(200).json(await auditSecurityHeaders({ url }));
+    }
+
+    if (action === 'extract-products') {
+      if (!url) return res.status(400).json({ ok: false, error: 'Missing url parameter' });
+      const limit = Number(body.limit ?? (req.query && req.query.limit) ?? 20);
+      return res.status(200).json(await extractProducts({ url, limit }));
     }
 
     return res.status(404).json({ ok: false, error: `Unknown action: ${action}` });

@@ -36,7 +36,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (u.pathname === '/health') {
-    res.status(200).json({ ok: true, service: 'lumastudio-api-hub', version: '1.1.0' });
+    res.status(200).json({ ok: true, service: 'lumastudio-api-hub', version: '1.2.0' });
     return;
   }
   const ROUTE_TO_ACTION = {
@@ -49,6 +49,10 @@ const server = http.createServer(async (req, res) => {
     '/api/redact-pii': 'redact-pii',
     '/api/restore-pii': 'restore-pii',
     '/api/calc-fees': 'calc-fees',
+    '/api/extract-contacts': 'extract-contacts',
+    '/api/url-to-markdown': 'url-to-markdown',
+    '/api/audit-headers': 'audit-headers',
+    '/api/extract-products': 'extract-products',
   };
   if (ROUTE_TO_ACTION[u.pathname]) {
     req.query.action = ROUTE_TO_ACTION[u.pathname];

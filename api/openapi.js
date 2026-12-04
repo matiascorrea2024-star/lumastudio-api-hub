@@ -7,8 +7,8 @@ export default function handler(req, res) {
     openapi: '3.0.3',
     info: {
       title: 'LumaStudio Web Audit, SEO/GEO, Shopify GMC/EAA, DNS & Tech Stack API',
-      version: '1.1.0',
-      description: 'Fast, zero-browser, SSRF-safe REST API for Shopify Google Merchant Center schema & EU EAA WCAG 2.2 compliance, SEO meta/OG/robots.txt, AI Search GEO (llms.txt & AI crawlers), DNS SPF/DMARC deliverability, 75+ tech stack detection, reversible PII redaction, and payment gateway fee math.',
+      version: '1.2.0',
+      description: 'Fast, zero-browser, SSRF-safe REST API (12 endpoints): Shopify GMC & EU EAA WCAG 2.2 compliance, SEO meta/robots.txt, AI Search GEO (llms.txt), DNS SPF/DMARC, 75+ tech stack detection, B2B contact & social extractor, HTML-to-Markdown for LLMs/RAG, HTTP security headers grader, Shopify/JSON-LD product catalog extractor, reversible PII redaction, and payment gateway fee math.',
     },
     servers: [{ url: `${proto}://${host}` }],
     paths: {
@@ -90,6 +90,44 @@ export default function handler(req, res) {
               },
             },
           },
+          responses: okResp,
+        },
+      },
+      '/api/extract-contacts': {
+        get: {
+          summary: 'B2B Contact Email, Phone & Social Profile Extractor (with /contact Fallback)',
+          description: 'Extracts public business emails (filtering junk/noreply), phone numbers, and LinkedIn/X/Instagram/GitHub/YouTube profiles.',
+          parameters: [urlParam],
+          responses: okResp,
+        },
+      },
+      '/api/url-to-markdown': {
+        get: {
+          summary: 'Clean HTML-to-Markdown Converter for LLMs & RAG Pipelines',
+          description: 'Strips scripts, styles, nav, and boilerplate and returns structured Markdown with word count and token estimate.',
+          parameters: [
+            urlParam,
+            { name: 'maxChars', in: 'query', required: false, schema: { type: 'integer', example: 15000 } },
+          ],
+          responses: okResp,
+        },
+      },
+      '/api/audit-headers': {
+        get: {
+          summary: 'HTTP Security Headers & HTTPS Grader (HSTS, CSP, X-Frame-Options, Referrer-Policy)',
+          description: 'Scores 7 critical HTTP security headers (0-100, grade A-F) and returns exact remediation directives.',
+          parameters: [urlParam],
+          responses: okResp,
+        },
+      },
+      '/api/extract-products': {
+        get: {
+          summary: 'Shopify & JSON-LD E-Commerce Product Catalog Extractor',
+          description: 'Extracts product titles, prices, availability, SKUs, and images from Shopify /products.json or schema.org Product JSON-LD.',
+          parameters: [
+            urlParam,
+            { name: 'limit', in: 'query', required: false, schema: { type: 'integer', example: 20 } },
+          ],
           responses: okResp,
         },
       },
