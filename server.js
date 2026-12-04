@@ -19,6 +19,7 @@ import {
   renderBattleHtml,
   renderDirectoryHtml,
   renderSitemapXml,
+  renderSprintHtml,
 } from './lib/viral_pages.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -55,9 +56,10 @@ function buildApiNextStepsFix(action, obj, reqRef) {
       : `${PUBLIC_BASE}/`,
     turnkey_priority_sprint: {
       sla: '24_to_48_hours',
+      flat_price_usd: 250,
       white_label_agency_ready: true,
-      payment_rails: 'USD ACH / Corporate Card (Payoneer Invoice) or PayPal',
-      brief_and_booking_url: 'https://matiascorrea2024-star.github.io/lumastudio-seo-tools/shopify-shield.html',
+      payment_rails: 'Payoneer USD ACH (XX-1737) / Corporate Card / PayPal',
+      brief_and_booking_url: 'https://storedoctor.storedoctor-ai.workers.dev/sprint',
     },
     marketplace_escrow_option: {
       platform: 'Fiverr',
@@ -244,6 +246,14 @@ export async function requestHandler(req, res) {
       res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
       res.end(renderBadgeSvg(rawDomain || 'store', 0));
     }
+    return;
+  }
+
+  if (u.pathname === '/sprint' || u.pathname === '/shield') {
+    const base = getRequestBaseUrl(req);
+    res.statusCode = 200;
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.end(renderSprintHtml(base));
     return;
   }
 

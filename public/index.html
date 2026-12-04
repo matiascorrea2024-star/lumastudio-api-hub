@@ -3,106 +3,155 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>StoreDoctor AI — Live ChatGPT Shopping, GMC Schema &amp; EU EAA Auto-Compiler</title>
-  <meta name="description" content="Enter any Shopify or e-commerce domain to get a live ChatGPT Shopping (GEO) &amp; EU EAA readiness score, battle a competitor head-to-head, and auto-compile custom drop-in Liquid + llms.txt patches in 5 seconds." />
+  <title>StoreDoctor AI by LunaStudio — ChatGPT Shopping, GMC Schema &amp; EU EAA Auto-Compiler</title>
+  <meta name="description" content="Audit any Shopify store in 5 seconds and auto-compile custom drop-in /llms.txt, Google Merchant Center JSON-LD, and WCAG 2.2 AA Liquid fixes." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    :root { --bg:#f5f4f0; --surface:#ffffff; --ink:#111315; --muted:#4a515b; --border:#dcd8ce; --accent:#0b6e4f; --warn:#b42318; }
+    :root { --bg:#f6f5f1; --surface:#ffffff; --surface-subtle:#efece4; --ink:#0e1116; --muted:#4b5563; --border:#e2dfd7; --accent:#0a6847; --accent-hover:#085439; --accent-soft:#e7f5ef; --warn:#b42318; --shadow-sm:0 1px 2px rgba(14,17,22,0.04); --shadow-md:0 14px 36px rgba(14,17,22,0.08); }
     * { box-sizing:border-box; }
-    html, body { margin:0; background:var(--bg); color:var(--ink); font-family:'Plus Jakarta Sans',-apple-system,sans-serif; line-height:1.58; overflow-x:clip; max-width:100%; }
-    .wrap { max-width:1080px; margin:0 auto; padding:0 20px; }
-    header { border-bottom:1px solid var(--border); background:rgba(245,244,240,0.95); padding:14px 0; position:sticky; top:0; z-index:20; backdrop-filter:blur(8px); }
-    .nav { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
-    .brand { font-weight:700; font-size:16px; text-decoration:none; color:var(--ink); display:flex; align-items:center; gap:9px; }
-    .pill { font-family:'JetBrains Mono',monospace; font-size:11px; padding:3px 9px; border-radius:999px; background:#e6f4ee; color:var(--accent); border:1px solid rgba(11,110,79,0.22); }
-    .hero { padding:46px 0 28px; max-width:860px; }
-    .eyebrow { font-family:'JetBrains Mono',monospace; font-size:11.5px; letter-spacing:0.06em; text-transform:uppercase; color:var(--warn); font-weight:600; }
-    h1 { font-family:'Instrument Serif',Georgia,serif; font-weight:400; font-size:clamp(36px,5vw,58px); line-height:1.04; margin:10px 0 14px; }
-    h2 { font-family:'Instrument Serif',Georgia,serif; font-weight:400; font-size:30px; margin:0 0 8px; }
-    .sub { color:var(--muted); font-size:16.5px; margin:0 0 22px; max-width:740px; }
-    .box { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:22px; margin-bottom:22px; }
-    .bar { display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; }
-    input { flex:1; min-width:210px; padding:13px 15px; border-radius:8px; border:1px solid var(--border); font-size:15px; background:#faf9f6; color:var(--ink); }
-    .btn { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:11px 18px; border-radius:8px; font-weight:600; font-size:14px; text-decoration:none; border:1px solid var(--ink); background:var(--ink); color:#fff; cursor:pointer; }
+    html, body { margin:0; background:var(--bg); color:var(--ink); font-family:'Plus Jakarta Sans',-apple-system,sans-serif; font-size:15.5px; line-height:1.6; overflow-x:clip; max-width:100%; -webkit-font-smoothing:antialiased; }
+    .wrap { max-width:1140px; margin:0 auto; padding:0 24px; }
+    header.site-header { border-bottom:1px solid var(--border); background:rgba(246,245,241,0.92); backdrop-filter:blur(10px); position:sticky; top:0; z-index:30; }
+    .nav { min-height:64px; display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; padding:10px 0; }
+    .brand { display:inline-flex; align-items:center; gap:8px; text-decoration:none; color:var(--ink); font-weight:700; font-size:15.5px; letter-spacing:-0.02em; }
+    .brand-mark { width:10px; height:10px; border-radius:2px; background:var(--accent); display:inline-block; }
+    .brand-sep { color:#b8b3a6; font-weight:400; }
+    .brand-sub { color:var(--muted); font-weight:500; font-size:14px; }
+    .nav-links { display:flex; align-items:center; gap:20px; flex-wrap:wrap; }
+    .nav-links a { color:var(--muted); text-decoration:none; font-size:13.5px; font-weight:500; }
+    .nav-links a:hover, .nav-links a.active { color:var(--ink); }
+    .btn { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:10px 18px; border-radius:8px; font-weight:600; font-size:14px; text-decoration:none; border:1px solid var(--ink); background:var(--ink); color:#fff; cursor:pointer; transition:transform 0.16s ease, background 0.16s ease; }
+    .btn:hover { transform:translateY(-1px); }
     .btn.primary { background:var(--accent); border-color:var(--accent); }
-    .btn.alt { background:#fff; color:var(--ink); border-color:#bfb9ac; }
-    .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin:24px 0 36px; }
-    .samples { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; font-size:13px; }
-    .samples a { color:var(--accent); text-decoration:none; font-weight:600; padding:4px 10px; border-radius:999px; background:#e6f4ee; }
-    footer { border-top:1px solid var(--border); padding:24px 0 44px; font-size:13px; color:var(--muted); display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; }
-    @media (max-width:860px) { .grid-3 { grid-template-columns:1fr; } }
+    .btn.primary:hover { background:var(--accent-hover); border-color:var(--accent-hover); }
+    .btn.alt { background:var(--surface); color:var(--ink); border-color:#cbc6b8; }
+    .hero-split { padding:56px 0 48px; display:grid; grid-template-columns:minmax(0,1.12fr) minmax(0,0.88fr); gap:36px; align-items:center; }
+    .eyebrow { font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:var(--accent); font-weight:600; }
+    h1 { font-family:'Instrument Serif',Georgia,serif; font-weight:400; font-size:clamp(40px,5vw,60px); line-height:1.03; letter-spacing:-0.02em; margin:12px 0 16px; }
+    h2 { font-family:'Instrument Serif',Georgia,serif; font-weight:400; font-size:clamp(28px,3.2vw,36px); line-height:1.08; margin:0 0 10px; }
+    h3 { font-family:'Instrument Serif',Georgia,serif; font-weight:400; font-size:26px; margin:0 0 8px; }
+    .sub { color:var(--muted); font-size:16px; margin:0 0 24px; max-width:600px; }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:24px; box-shadow:var(--shadow-sm); transition:transform 0.18s ease, box-shadow 0.18s ease; }
+    .card.lift:hover { transform:translateY(-2px); box-shadow:var(--shadow-md); }
+    .card.featured { border:2px solid var(--ink); box-shadow:var(--shadow-md); }
+    .bar { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+    input { flex:1; min-width:200px; min-height:44px; padding:11px 14px; border-radius:8px; border:1px solid var(--border); font-size:15px; background:#faf9f6; color:var(--ink); }
+    .samples { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; font-size:12.5px; }
+    .samples a { color:var(--accent); text-decoration:none; font-weight:600; padding:4px 10px; border-radius:999px; background:var(--accent-soft); }
+    .section { padding:48px 0; border-top:1px solid var(--border); }
+    .grid-3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; margin-top:20px; }
+    .k { font-family:'JetBrains Mono',monospace; font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); }
+    .price { font-family:'Instrument Serif',Georgia,serif; font-size:44px; line-height:1; margin:8px 0 10px; font-variant-numeric:tabular-nums; }
+    .price small { font-family:'Plus Jakarta Sans',sans-serif; font-size:13px; color:var(--muted); }
+    footer.site-footer { border-top:1px solid var(--border); padding:28px 0 48px; margin-top:36px; font-size:13px; color:var(--muted); }
+    .footer-row { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; }
+    .footer-links { display:flex; gap:18px; flex-wrap:wrap; }
+    .footer-links a { color:var(--ink); text-decoration:none; font-weight:500; }
+    @media (max-width:900px) { .hero-split, .grid-3 { grid-template-columns:1fr; } .hero-split { padding:34px 0 32px; } }
   </style>
 </head>
 <body>
-  <header>
+  <header class="site-header">
     <div class="wrap nav">
-      <a class="brand" href="/">StoreDoctor AI <span class="pill">LIVE AUTO-COMPILER · v2.0</span></a>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <a class="btn alt" href="/directory">Live Brand Index (25+)</a>
-        <a class="btn primary" href="https://matiascorrea2024-star.github.io/lumastudio-seo-tools/shopify-shield.html" target="_blank" rel="noopener">Turnkey Install ($290–$350)</a>
-      </div>
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>LunaStudio</span>
+        <span class="brand-sep">/</span>
+        <span class="brand-sub">StoreDoctor AI</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/" class="active">Scanner</a>
+        <a href="/directory">86+ Audited Brands</a>
+        <a href="/vs/orbitkey.com/bellroy.com">Brand Battle</a>
+        <a href="https://matiascorrea2024-star.github.io/lumastudio-seo-tools/index.html" target="_blank" rel="noopener">Tools &amp; APIs</a>
+      </nav>
+      <a class="btn primary" href="/sprint">48h Turnkey ($250)</a>
     </div>
   </header>
 
   <main class="wrap">
-    <section class="hero">
-      <span class="eyebrow">ChatGPT Shopping (GEO) · Google Merchant Center · EU EAA / WCAG 2.2</span>
-      <h1>Is ChatGPT Shopping Recommending Your Competitor Instead of Your Store?</h1>
-      <p class="sub">Enter your store URL to run a 5-second live audit and auto-compile 4 domain-specific drop-in files (<code>llms.txt</code>, GMC/GEO Product JSON-LD, and native EU EAA Liquid shield — zero FTC-fined overlay widgets). Preview your real compiled code free, unlock instantly for $29, or scale with automated monitoring.</p>
-    </section>
-
-    <section class="box">
-      <div style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--accent);font-weight:600;">1. AUTO-COMPILE CUSTOM FIX PACK FOR YOUR STORE</div>
-      <form class="bar" onsubmit="event.preventDefault(); const d=this.d.value.trim().replace(/^https?:\/\//i,'').split('/')[0]; if(d) location.href='/report/'+encodeURIComponent(d);">
-        <input name="d" type="text" placeholder="Enter your store domain (e.g. orbitkey.com)" required />
-        <button class="btn primary" type="submit">Scan &amp; Compile Custom Code Free &rarr;</button>
-      </form>
-      <div class="samples">
-        <span style="color:var(--muted);padding:4px 0;">Live examples:</span>
-        <a href="/report/orbitkey.com">orbitkey.com</a>
-        <a href="/report/cheak.com">cheak.com</a>
-        <a href="/report/fieldcompany.com">fieldcompany.com</a>
-        <a href="/report/gymshark.com">gymshark.com</a>
-        <a href="/report/allbirds.com">allbirds.com</a>
+    <section class="hero-split">
+      <div>
+        <span class="eyebrow">CHATGPT SHOPPING (GEO) &middot; GMC SCHEMA &middot; EU EAA / WCAG 2.2</span>
+        <h1>See Why AI Shopping &amp; Google Skip Your Shopify Store.</h1>
+        <p class="sub">Run a 5-second live audit and auto-compile 4 domain-specific drop-in files (<code>/llms.txt</code>, GMC Shipping/Return JSON-LD, and native WCAG 2.2 AA Liquid). Zero logins, zero overlay widgets.</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <a class="btn primary" href="/sprint">Book 48h Turnkey Sprint ($250)</a>
+          <a class="btn alt" href="/directory">Browse 86+ Live Reports</a>
+        </div>
       </div>
-    </section>
 
-    <section class="box">
-      <div style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--warn);font-weight:600;">2. HEAD-TO-HEAD COMPETITOR BATTLE (VIRAL SHAREABLE CARD)</div>
-      <form class="bar" onsubmit="event.preventDefault(); const a=this.a.value.trim().replace(/^https?:\/\//i,'').split('/')[0]; const b=this.b.value.trim().replace(/^https?:\/\//i,'').split('/')[0]; if(a&&b) location.href='/vs/'+encodeURIComponent(a)+'/'+encodeURIComponent(b);">
-        <input name="a" type="text" placeholder="Store A (e.g. orbitkey.com)" required />
-        <input name="b" type="text" placeholder="Competitor B (e.g. bellroy.com)" required />
-        <button class="btn" type="submit">Compare Head-to-Head &rarr;</button>
-      </form>
-      <div class="samples">
-        <span style="color:var(--muted);padding:4px 0;">Popular battles:</span>
-        <a href="/vs/orbitkey.com/bellroy.com">Orbitkey vs Bellroy</a>
-        <a href="/vs/ablecarry.com/evergoods.us">Able Carry vs EVERGOODS</a>
-        <a href="/vs/gymshark.com/allbirds.com">Gymshark vs Allbirds</a>
+      <div class="card">
+        <div class="k" style="color:var(--accent);font-weight:600;">LIVE AUTO-COMPILER &middot; CLOUDFLARE EDGE 0 MS</div>
+        <h3 style="margin-top:8px;">Compile Your Free Code Preview</h3>
+        <form class="bar" onsubmit="event.preventDefault(); const d=this.d.value.trim().replace(/^https?:\/\//i,'').split('/')[0]; if(d) location.href='/report/'+encodeURIComponent(d);">
+          <input name="d" type="text" placeholder="yourstore.com (e.g. orbitkey.com)" required />
+          <button class="btn primary" type="submit">Scan Free &rarr;</button>
+        </form>
+        <div class="samples">
+          <span style="color:var(--muted);padding:4px 0;">Live reports:</span>
+          <a href="/report/orbitkey.com">orbitkey.com</a>
+          <a href="/report/ridge.com">ridge.com</a>
+          <a href="/report/hexclad.com">hexclad.com</a>
+          <a href="/report/gymshark.com">gymshark.com</a>
+        </div>
       </div>
     </section>
 
-    <section class="grid-3">
-      <div class="box" style="margin:0;">
-        <h2>$29 Instant Unlock</h2>
-        <p style="font-size:14px;color:var(--muted);">Download your domain's 4 pre-compiled files (<code>llms.txt</code> + GMC Liquid + WCAG Shield + install guide) automatically via PayPal / card IPN 24/7.</p>
+    <section class="section">
+      <div class="card">
+        <div class="k" style="color:var(--warn);font-weight:600;">HEAD-TO-HEAD COMPETITOR BATTLE</div>
+        <h2 style="margin-top:6px;">Compare Any Two Stores Side-by-Side</h2>
+        <form class="bar" onsubmit="event.preventDefault(); const a=this.a.value.trim().replace(/^https?:\/\//i,'').split('/')[0]; const b=this.b.value.trim().replace(/^https?:\/\//i,'').split('/')[0]; if(a&&b) location.href='/vs/'+encodeURIComponent(a)+'/'+encodeURIComponent(b);">
+          <input name="a" type="text" placeholder="Store A (e.g. orbitkey.com)" required />
+          <input name="b" type="text" placeholder="Competitor B (e.g. bellroy.com)" required />
+          <button class="btn" type="submit">Compare Head-to-Head &rarr;</button>
+        </form>
+        <div class="samples">
+          <span style="color:var(--muted);padding:4px 0;">Popular battles:</span>
+          <a href="/vs/orbitkey.com/bellroy.com">Orbitkey vs Bellroy</a>
+          <a href="/vs/peakdesign.com/nomadgoods.com">Peak Design vs Nomad</a>
+          <a href="/vs/vuoriclothing.com/gymshark.com">Vuori vs Gymshark</a>
+        </div>
       </div>
-      <div class="box" style="margin:0;">
-        <h2>$39–$199/mo Watchdog</h2>
-        <p style="font-size:14px;color:var(--muted);">Automated weekly regression scans + Agency Unlimited White-Label reports (up to 25 stores + API) billed cleanly via PayPal Subscriptions.</p>
-      </div>
-      <div class="box" style="margin:0;">
-        <h2>$290–$350 Turnkey</h2>
-        <p style="font-size:14px;color:var(--muted);">Prefer hands-off delivery? We install &amp; QA inside an unpublished duplicate theme in 24–48h via <strong>Payoneer USD ACH</strong> or PayPal.</p>
+    </section>
+
+    <section class="section">
+      <span class="eyebrow">SIMPLE PRICING</span>
+      <h2>One Price Ladder Across Software &amp; Turnkey Engineering.</h2>
+      <div class="grid-3">
+        <div class="card lift">
+          <div class="k">SELF-SERVE SOFTWARE</div>
+          <div class="price">$29 <small>one-time</small></div>
+          <p style="font-size:14px;color:var(--muted);margin:0;">Instant automated unlock of your store's 4 pre-compiled files via Card or PayPal IPN 24/7.</p>
+        </div>
+        <div class="card featured lift">
+          <div class="k">48H TURNKEY INSTALL (RECOMMENDED)</div>
+          <div class="price">$250 <small>flat &middot; Payoneer ACH / Card</small></div>
+          <p style="font-size:14px;color:var(--muted);margin:0 0 14px;">Hands-off duplicate-theme install &amp; QA under NDA with our 100% Working-Code Guarantee.</p>
+          <a class="btn primary" style="width:100%;" href="/sprint">Book $250 Turnkey Sprint</a>
+        </div>
+        <div class="card lift">
+          <div class="k">RECURRING WATCHDOG</div>
+          <div class="price">$39&ndash;$199<small>/mo</small></div>
+          <p style="font-size:14px;color:var(--muted);margin:0;">Weekly single-store compliance monitoring ($39/mo) or Agency Unlimited across 25 stores + API ($199/mo).</p>
+        </div>
       </div>
     </section>
   </main>
 
-  <footer class="wrap">
-    <div>&copy; 2026 StoreDoctor AI · LunaStudio Systems · Matias Correa · San Lorenzo, Santa Fe 2200, Argentina</div>
-    <div><a href="/directory" style="color:var(--ink)">Directory</a> &middot; <a href="/api/openapi.json" style="color:var(--ink)">OpenAPI 3.0</a> &middot; <a href="https://apify.com/lunastudio" style="color:var(--ink)">Apify Store</a></div>
+  <footer class="site-footer">
+    <div class="wrap footer-row">
+      <div><strong>LunaStudio</strong> &middot; StoreDoctor AI &middot; Matias Correa &middot; San Lorenzo, Santa Fe 2200, Argentina</div>
+      <div class="footer-links">
+        <a href="/directory">Directory</a>
+        <a href="/sprint">48h Sprint ($250)</a>
+        <a href="/api/openapi.json">OpenAPI 3.0</a>
+        <a href="https://apify.com/lunastudio" target="_blank" rel="noopener">Apify (25 Actors)</a>
+      </div>
+    </div>
   </footer>
 </body>
 </html>
