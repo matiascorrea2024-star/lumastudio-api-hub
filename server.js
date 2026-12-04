@@ -112,10 +112,10 @@ export async function requestHandler(req, res) {
     return;
   }
 
-  if (u.pathname === '/lunastudiostoredoctorv2026.txt') {
+  if (u.pathname === '/2e6b84a1f9c34d72b05e3a94c8d17f6b.txt') {
     res.statusCode = 200;
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-    res.end('lunastudiostoredoctorv2026');
+    res.end('2e6b84a1f9c34d72b05e3a94c8d17f6b');
     return;
   }
 
