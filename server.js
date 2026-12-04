@@ -4,12 +4,35 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import runHandler from './api/run.js';
 import openapiHandler from './api/openapi.js';
+import { normalizeDomainOnly } from './lib/tools.js';
+import { compileDomainFixPack, stripFullFiles, getTrackedDomains } from './lib/compiler.js';
+import {
+  buildPayPalLinks,
+  handlePayPalIpn,
+  checkNonceStatus,
+  verifyUnlockToken,
+} from './lib/paypal_ipn.js';
+import {
+  renderBadgeSvg,
+  renderReportHtml,
+  renderBattleHtml,
+  renderDirectoryHtml,
+  renderSitemapXml,
+} from './lib/viral_pages.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 3000);
 const INDEX_HTML = fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf-8');
+const PUBLIC_BASE = (process.env.PUBLIC_BASE_URL || 'https://lumastudio-api-hub.onrender.com').replace(/\/+$/, '');
 
-function buildApiNextStepsFix(action, obj) {
+function getRequestBaseUrl(req) {
+  const proto = req.headers['x-forwarded-proto'] || 'https';
+  const host = req.headers['x-forwarded-host'] || req.headers.host;
+  if (!host || host.startsWith('localhost') || host.startsWith('127.0.0.1')) return PUBLIC_BASE;
+  return `${proto}://${host}`;
+}
+
+function buildApiNextStepsFix(action, obj, reqRef) {
   const scopes = {
     'audit-shopify': 'Turnkey Shopify Liquid remediation for EU EAA / WCAG 2.2 AA accessibility, cart keyboard traps, and Google Merchant Center (GMC) JSON-LD schema mismatches.',
     'full-audit': 'Complete 3-in-1 Shopify & Web Shield: checkout friction, Google Merchant Center / AI Search (GEO) schema, and WCAG 2.2 AA / EU EAA code fixes.',
@@ -20,14 +43,19 @@ function buildApiNextStepsFix(action, obj) {
     'extract-contacts': 'Custom B2B lead-to-audit automation: connect extracted domains directly to automated WCAG, GMC, and SEO diagnostic pipelines via n8n or API.',
   };
   const issuesCount = Array.isArray(obj?.issues) ? obj.issues.length : (Array.isArray(obj?.findings) ? obj.findings.length : (Number(obj?.issuesCount) || 0));
+  const rawTarget = reqRef?.query?.url || reqRef?.query?.domain || obj?.finalUrl || obj?.target || '';
+  const targetDomain = normalizeDomainOnly(rawTarget);
   return {
     status: action === 'extract-contacts' ? 'pipeline_integration_available' : (issuesCount > 0 ? 'remediation_recommended' : 'monitoring_recommended'),
     detected_issues: issuesCount,
     engineering_scope: scopes[action] || 'Full-stack WCAG 2.2 AA, Technical SEO/GEO, n8n reliability, and Shopify Liquid code remediation.',
+    instant_compiled_fix_pack_29_url: targetDomain
+      ? `${PUBLIC_BASE}/report/${encodeURIComponent(targetDomain)}`
+      : `${PUBLIC_BASE}/`,
     turnkey_priority_sprint: {
       sla: '24_to_48_hours',
       white_label_agency_ready: true,
-      payment_rails: 'USD ACH / Corporate Card (Payoneer Invoice)',
+      payment_rails: 'USD ACH / Corporate Card (Payoneer Invoice) or PayPal',
       brief_and_booking_url: 'https://matiascorrea2024-star.github.io/lumastudio-seo-tools/shopify-shield.html',
     },
     marketplace_escrow_option: {
@@ -41,8 +69,18 @@ function buildApiNextStepsFix(action, obj) {
 function wrapRes(res, reqRef, pathname) {
   res.status = (code) => { res.statusCode = code; return res; };
   res.json = (obj) => {
-    if (obj && typeof obj === 'object' && !Array.isArray(obj) && obj.ok === true && pathname.startsWith('/api/') && !pathname.includes('openapi')) {
-      obj.next_steps_fix = buildApiNextStepsFix(reqRef.query?.action || '', obj);
+    if (
+      obj &&
+      typeof obj === 'object' &&
+      !Array.isArray(obj) &&
+      obj.ok === true &&
+      pathname.startsWith('/api/') &&
+      !pathname.includes('openapi') &&
+      pathname !== '/api/compile-preview' &&
+      pathname !== '/api/unlock-status' &&
+      pathname !== '/api/download-pack'
+    ) {
+      obj.next_steps_fix = buildApiNextStepsFix(reqRef.query?.action || '', obj, reqRef);
     }
     res.setHeader('Content-Type', 'application/json');
     res.setHeader('Access-Control-Allow-Origin', '*');
@@ -51,7 +89,7 @@ function wrapRes(res, reqRef, pathname) {
   return res;
 }
 
-const server = http.createServer(async (req, res) => {
+export async function requestHandler(req, res) {
   const u = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   req.query = Object.fromEntries(u.searchParams.entries());
   wrapRes(res, req, u.pathname);
@@ -68,9 +106,150 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (u.pathname === '/health') {
-    res.status(200).json({ ok: true, service: 'lumastudio-api-hub', version: '1.2.1' });
+    res.status(200).json({ ok: true, service: 'lumastudio-api-hub', version: '2.0.0', features: ['rapidapi-12', 'storedoctor-compiler', 'paypal-ipn', 'subscriptions-mrr', 'viral-vs-battle', 'svg-badges', 'pseo-directory'] });
     return;
   }
+
+  // --- StoreDoctor AI v2.0 Viral & Monetization Endpoints ---
+  if (u.pathname === '/api/compile-preview') {
+    const raw = req.query.domain || req.query.url || '';
+    if (!raw) { res.status(400).json({ ok: false, error: 'Missing domain or url parameter' }); return; }
+    try {
+      const compiled = await compileDomainFixPack(raw);
+      const base = getRequestBaseUrl(req);
+      const links = buildPayPalLinks(compiled.domain, base);
+      res.status(200).json({
+        ...stripFullFiles(compiled),
+        reportUrl: `${base}/report/${encodeURIComponent(compiled.domain)}`,
+        badgeUrl: `${base}/badge/${encodeURIComponent(compiled.domain)}.svg`,
+        unlockLinks: links,
+      });
+    } catch (err) {
+      res.status(400).json({ ok: false, error: err?.message || 'Compilation failed' });
+    }
+    return;
+  }
+
+  if (u.pathname === '/api/paypal-ipn' && req.method === 'POST') {
+    // Acknowledge 200 immediately per PayPal IPN protocol, then verify asynchronously
+    res.statusCode = 200;
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.end('IPN_ACK');
+    handlePayPalIpn(req.body || '').catch((e) => console.error('IPN error:', e?.message));
+    return;
+  }
+
+  if (u.pathname === '/api/unlock-status') {
+    const d = req.query.domain || '';
+    const n = req.query.nonce || '';
+    res.status(200).json(checkNonceStatus(d, n));
+    return;
+  }
+
+  if (u.pathname === '/api/download-pack') {
+    const d = normalizeDomainOnly(req.query.domain || '');
+    const txn = req.query.txn || '';
+    const sig = req.query.sig || '';
+    if (!d || !verifyUnlockToken(d, txn, sig)) {
+      res.status(403).json({ ok: false, error: 'Invalid or missing cryptographic unlock signature' });
+      return;
+    }
+    try {
+      const compiled = await compileDomainFixPack(d);
+      const files = compiled._fullFiles;
+      if (req.query.format === 'markdown') {
+        const md = Object.entries(files)
+          .map(([name, body]) => `================================================================\nFILE: ${name}\n================================================================\n\n${body}\n`)
+          .join('\n\n');
+        res.statusCode = 200;
+        res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+        res.setHeader('Content-Disposition', `attachment; filename="storedoctor-${d}-fixpack.md"`);
+        res.end(md);
+        return;
+      }
+      res.statusCode = 200;
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.setHeader('Content-Disposition', `attachment; filename="storedoctor-${d}-fixpack.json"`);
+      res.end(JSON.stringify({ ok: true, domain: d, txnId: txn, brandName: compiled.brandName, files }, null, 2));
+    } catch (err) {
+      res.status(500).json({ ok: false, error: err?.message || 'Download generation failed' });
+    }
+    return;
+  }
+
+  if (u.pathname.startsWith('/report/')) {
+    const rawDomain = decodeURIComponent(u.pathname.slice('/report/'.length)).replace(/\/+$/, '');
+    try {
+      const compiled = await compileDomainFixPack(rawDomain);
+      const base = getRequestBaseUrl(req);
+      const links = buildPayPalLinks(compiled.domain, base, req.query.nonce || undefined);
+      const html = renderReportHtml(compiled, links, { paid: req.query.paid === '1', nonce: req.query.nonce || '' }, base);
+      res.statusCode = 200;
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.end(html);
+    } catch (err) {
+      res.statusCode = 400;
+      res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+      res.end(`Invalid domain: ${err?.message || rawDomain}`);
+    }
+    return;
+  }
+
+  if (u.pathname.startsWith('/vs/')) {
+    const parts = u.pathname.slice('/vs/'.length).split('/').filter(Boolean).map(decodeURIComponent);
+    if (parts.length < 2) {
+      res.statusCode = 400;
+      res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+      res.end('Use /vs/<domainA>/<domainB>');
+      return;
+    }
+    try {
+      const [cA, cB] = await Promise.all([compileDomainFixPack(parts[0]), compileDomainFixPack(parts[1])]);
+      const base = getRequestBaseUrl(req);
+      res.statusCode = 200;
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.end(renderBattleHtml(cA, cB, base));
+    } catch (err) {
+      res.statusCode = 400;
+      res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+      res.end(`Battle failed: ${err?.message}`);
+    }
+    return;
+  }
+
+  if (u.pathname.startsWith('/badge/') && u.pathname.endsWith('.svg')) {
+    const rawDomain = decodeURIComponent(u.pathname.slice('/badge/'.length, -4));
+    try {
+      const compiled = await compileDomainFixPack(rawDomain);
+      res.statusCode = 200;
+      res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
+      res.setHeader('Cache-Control', 'public, max-age=3600');
+      res.end(renderBadgeSvg(compiled.domain, compiled.beforeScore));
+    } catch (_err) {
+      res.statusCode = 200;
+      res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
+      res.end(renderBadgeSvg(rawDomain || 'store', 0));
+    }
+    return;
+  }
+
+  if (u.pathname === '/directory') {
+    const base = getRequestBaseUrl(req);
+    res.statusCode = 200;
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.end(renderDirectoryHtml(getTrackedDomains(), base));
+    return;
+  }
+
+  if (u.pathname === '/sitemap.xml') {
+    const base = getRequestBaseUrl(req);
+    res.statusCode = 200;
+    res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+    res.end(renderSitemapXml(getTrackedDomains(), base));
+    return;
+  }
+
+  // --- Existing 12 RapidAPI REST Endpoints (100% Preserved) ---
   const ROUTE_TO_ACTION = {
     '/api/audit-shopify': 'audit-shopify',
     '/api/audit-seo': 'audit-seo',
@@ -98,6 +277,9 @@ const server = http.createServer(async (req, res) => {
     return;
   }
   res.status(404).json({ ok: false, error: 'Not found' });
-});
+}
 
-server.listen(PORT, '0.0.0.0', () => console.log(`LumaStudio API Hub listening on 0.0.0.0:${PORT}`));
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const server = http.createServer(requestHandler);
+  server.listen(PORT, '0.0.0.0', () => console.log(`StoreDoctor AI / LumaStudio API Hub v2.0.0 listening on 0.0.0.0:${PORT}`));
+}

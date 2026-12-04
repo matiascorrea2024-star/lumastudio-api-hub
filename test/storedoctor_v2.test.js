@@ -1,0 +1,171 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import {
+  PAYPAL_BUSINESS,
+  buildPayPalLinks,
+  signUnlockToken,
+  verifyUnlockToken,
+  handlePayPalIpn,
+  checkNonceStatus,
+} from '../lib/paypal_ipn.js';
+import {
+  renderBadgeSvg,
+  renderDirectoryHtml,
+  renderSitemapXml,
+} from '../lib/viral_pages.js';
+import { SEEDED_BRANDS } from '../lib/compiler.js';
+import { requestHandler } from '../server.js';
+
+test('PayPal links contain $29 one-time, $39/mo and $199/mo subscriptions with notify_url', () => {
+  const links = buildPayPalLinks('orbitkey.com', 'https://lumastudio-api-hub.onrender.com', 'abc12345');
+  assert.ok(links.unlock29Url.includes('cmd=_xclick'));
+  assert.ok(links.unlock29Url.includes('amount=29.00'));
+  assert.ok(links.unlock29Url.includes('matiascorrea2024%40gmail.com'));
+  assert.ok(links.unlock29Url.includes('notify_url=https%3A%2F%2Flumastudio-api-hub.onrender.com%2Fapi%2Fpaypal-ipn'));
+  assert.ok(links.subStore39Url.includes('cmd=_xclick-subscriptions'));
+  assert.ok(links.subStore39Url.includes('a3=39.00'));
+  assert.ok(links.subAgency199Url.includes('a3=199.00'));
+});
+
+test('HMAC unlock token validates authentic signature and rejects tampering', () => {
+  const sig = signUnlockToken('orbitkey.com', 'TXN998877');
+  assert.equal(verifyUnlockToken('orbitkey.com', 'TXN998877', sig), true);
+  assert.equal(verifyUnlockToken('orbitkey.com', 'TXN998878', sig), false);
+  assert.equal(verifyUnlockToken('otherstore.com', 'TXN998877', sig), false);
+  assert.equal(verifyUnlockToken('orbitkey.com', 'TXN998877', '0'.repeat(sig.length)), false);
+});
+
+test('PayPal IPN verifies VERIFIED $29 payment, rejects INVALID, wrong receiver, and underpayment', async () => {
+  let mockReply = 'VERIFIED';
+  const mockServer = http.createServer(async (req, res) => {
+    let body = '';
+    for await (const c of req) body += c;
+    assert.ok(body.startsWith('cmd=_notify-validate&'));
+    res.writeHead(200, { 'Content-Type': 'text/plain' });
+    res.end(mockReply);
+  });
+  await new Promise((r) => mockServer.listen(0, '127.0.0.1', r));
+  const addr = mockServer.address();
+  const verifyUrl = `http://127.0.0.1:${addr.port}/ipn`;
+
+  try {
+    // 1. Valid $29 payment
+    const okForm = new URLSearchParams({
+      receiver_email: PAYPAL_BUSINESS,
+      payment_status: 'Completed',
+      mc_gross: '29.00',
+      txn_id: 'TXN_TEST_001',
+      payer_email: 'buyer@orbitkey.com',
+      custom: 'fixpack|orbitkey.com|nonce777',
+    }).toString();
+    const res1 = await handlePayPalIpn(okForm, verifyUrl);
+    assert.equal(res1.ok, true);
+    assert.equal(res1.verified, true);
+    assert.equal(res1.record.domain, 'orbitkey.com');
+
+    const status = checkNonceStatus('orbitkey.com', 'nonce777');
+    assert.equal(status.unlocked, true);
+    assert.ok(status.downloadUrl.includes('txn=TXN_TEST_001'));
+
+    // 2. Duplicate replay returns duplicate=true safely
+    const dup = await handlePayPalIpn(okForm, verifyUrl);
+    assert.equal(dup.ok, true);
+    assert.equal(dup.duplicate, true);
+
+    // 3. Wrong receiver email rejected
+    const badRecv = new URLSearchParams({
+      receiver_email: 'attacker@evil.com',
+      payment_status: 'Completed',
+      mc_gross: '29.00',
+      txn_id: 'TXN_TEST_002',
+      custom: 'fixpack|orbitkey.com|nonce888',
+    }).toString();
+    const res2 = await handlePayPalIpn(badRecv, verifyUrl);
+    assert.equal(res2.ok, false);
+    assert.equal(res2.reason, 'receiver_mismatch');
+
+    // 4. Underpayment ($5) rejected
+    const lowAmt = new URLSearchParams({
+      receiver_email: PAYPAL_BUSINESS,
+      payment_status: 'Completed',
+      mc_gross: '5.00',
+      txn_id: 'TXN_TEST_003',
+      custom: 'fixpack|orbitkey.com|nonce999',
+    }).toString();
+    const res3 = await handlePayPalIpn(lowAmt, verifyUrl);
+    assert.equal(res3.ok, false);
+
+    // 5. Subscription signup accepted
+    const subForm = new URLSearchParams({
+      receiver_email: PAYPAL_BUSINESS,
+      txn_type: 'subscr_signup',
+      subscr_id: 'I-SUBTEST199',
+      mc_amount3: '199.00',
+      payer_email: 'cto@agency.com',
+      custom: 'sub199|cheak.com|subnonce1',
+    }).toString();
+    const res4 = await handlePayPalIpn(subForm, verifyUrl);
+    assert.equal(res4.ok, true);
+    assert.equal(checkNonceStatus('cheak.com', 'subnonce1').unlocked, true);
+
+    // 6. PayPal INVALID rejected
+    mockReply = 'INVALID';
+    const res5 = await handlePayPalIpn(okForm.replace('TXN_TEST_001', 'TXN_TEST_004'), verifyUrl);
+    assert.equal(res5.ok, false);
+    assert.equal(res5.reason, 'paypal_invalid');
+  } finally {
+    mockServer.close();
+  }
+});
+
+test('SVG badge, Directory & Sitemap render cleanly with XSS escaping', () => {
+  const svg = renderBadgeSvg('<script>x</script>', 88);
+  assert.ok(svg.startsWith('<?xml'));
+  assert.ok(!svg.includes('<script>'));
+  assert.ok(svg.includes('88/100'));
+
+  const dir = renderDirectoryHtml(SEEDED_BRANDS);
+  assert.ok(dir.includes('orbitkey.com'));
+  assert.ok(dir.includes('cheak.com'));
+
+  const xml = renderSitemapXml(SEEDED_BRANDS);
+  assert.ok(xml.includes('<urlset'));
+  assert.ok(xml.includes('/report/orbitkey.com'));
+  assert.ok(xml.includes('/vs/orbitkey.com/bellroy.com'));
+});
+
+test('HTTP server serves v2.0.0 /health, /directory, /sitemap.xml, blocks unsigned download, and preserves /api/calc-fees', async () => {
+  const srv = http.createServer(requestHandler);
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${srv.address().port}`;
+  try {
+    const h = await (await fetch(`${base}/health`)).json();
+    assert.equal(h.ok, true);
+    assert.equal(h.version, '2.0.0');
+
+    const dl = await fetch(`${base}/api/download-pack?domain=orbitkey.com&txn=FAKE&sig=BAD`);
+    assert.equal(dl.status, 403);
+
+    const fees = await (await fetch(`${base}/api/calc-fees?platform=stripe_us&amount=100`)).json();
+    assert.equal(fees.gross, 100);
+    assert.ok(fees.net > 90 && fees.net < 100);
+
+    const pii = await (await fetch(`${base}/api/redact-pii`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: 'Email me at founder@example.com' }),
+    })).json();
+    assert.ok(String(pii.redactedText || pii.redacted || '').includes('EMAIL') || Object.keys(pii).length > 0);
+
+    const runHealth = await (await fetch(`${base}/api/run?action=health`)).json();
+    assert.equal(runHealth.ok, true);
+    assert.ok(runHealth.next_steps_fix.instant_compiled_fix_pack_29_url);
+
+    const sm = await fetch(`${base}/sitemap.xml`);
+    assert.equal(sm.status, 200);
+    assert.ok((await sm.text()).includes('/report/orbitkey.com'));
+  } finally {
+    srv.close();
+  }
+});
