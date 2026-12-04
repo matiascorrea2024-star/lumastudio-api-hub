@@ -98,7 +98,8 @@ async function runFullAudit() {
   }
 
   // 4) Security Headers
-  const missingHdrs = Array.isArray(headers.missing) ? headers.missing : (Array.isArray(headers.missingHeaders) ? headers.missingHeaders : []);
+  const rawMissingHdrs = Array.isArray(headers.missing) ? headers.missing : (Array.isArray(headers.missingHeaders) ? headers.missingHeaders : []);
+  const missingHdrs = rawMissingHdrs.map((h) => (typeof h === 'string' ? h : (h?.header || h?.name || ''))).filter(Boolean);
   if (missingHdrs.length >= 2) {
     evidence.push(`Missing HTTP security headers (${missingHdrs.slice(0, 3).join(', ')})`);
   }
