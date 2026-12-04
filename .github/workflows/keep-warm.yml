@@ -1,0 +1,17 @@
+name: Keep StoreDoctor AI Warm (Business Hours)
+
+on:
+  schedule:
+    # Every 13 minutes during UK + EU + US + APAC peak hours (07:00-23:59 & 00:00-02:59 UTC = 20h/day = ~620h/mo < 750h free Render cap)
+    - cron: '*/13 7-23 * * *'
+    - cron: '*/13 0-2 * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping StoreDoctor AI v2.0 health endpoint
+        run: |
+          curl -fsS --max-time 25 --retry 2 https://lumastudio-api-hub.onrender.com/health
+          echo ""
