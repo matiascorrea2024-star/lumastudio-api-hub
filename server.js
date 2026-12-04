@@ -20,6 +20,7 @@ import {
   renderDirectoryHtml,
   renderSitemapXml,
   renderSprintHtml,
+  renderDealRoomHtml,
 } from './lib/viral_pages.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -252,6 +253,23 @@ export async function requestHandler(req, res) {
       res.end(JSON.stringify({ ok: true, domain: d, txnId: txn, brandName: compiled.brandName, files }, null, 2));
     } catch (err) {
       res.status(500).json({ ok: false, error: err?.message || 'Download generation failed' });
+    }
+    return;
+  }
+
+  if (u.pathname.startsWith('/deal/')) {
+    const rawDomain = decodeURIComponent(u.pathname.slice('/deal/'.length)).replace(/\/+$/, '');
+    try {
+      const compiled = await compileDomainFixPack(rawDomain);
+      const base = getRequestBaseUrl(req);
+      const links = buildPayPalLinks(compiled.domain, base, req.query.nonce || undefined);
+      res.statusCode = 200;
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.end(renderDealRoomHtml(compiled, links, base));
+    } catch (err) {
+      res.statusCode = 400;
+      res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+      res.end(`Invalid deal domain: ${err?.message || rawDomain}`);
     }
     return;
   }
