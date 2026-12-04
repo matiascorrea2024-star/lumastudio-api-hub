@@ -10,10 +10,20 @@ Zero-dependency Node.js 20 ESM **Live ChatGPT Shopping (GEO), Google Merchant Ce
 - **Live Cloud Auto-Compiler:** https://lumastudio-api-hub.onrender.com/
 - **Sample Pre-Compiled Store Report:** https://lumastudio-api-hub.onrender.com/report/orbitkey.com
 - **Head-to-Head Competitor Battle:** https://lumastudio-api-hub.onrender.com/vs/orbitkey.com/bellroy.com
-- **Public Audited Brand Index (25+ stores):** https://lumastudio-api-hub.onrender.com/directory
+- **Public Audited Brand Index (75+ DTC stores & 15 battles):** https://lumastudio-api-hub.onrender.com/directory
 - **OpenAPI 3.0.3 Spec:** https://lumastudio-api-hub.onrender.com/api/openapi.json
 - **RapidAPI Marketplace:** https://rapidapi.com/MatiasCorrea-QgkuqNijU/api/lumastudio-web-audit-seo-geo-api
 - **Apify Store (Bulk Actors):** https://apify.com/lunastudio
+
+## Install as AI Agent Skills (`skills.sh`)
+
+Works with Claude Code, Cursor, Antigravity, Cline, OpenClaw, and Goose:
+
+```bash
+npx skills add matiascorrea2024-star/lumastudio-api-hub
+```
+
+Includes 4 open diagnostic skills: `shopify-gmc-eu-eaa-auditor`, `llms-txt-chatgpt-shopping-compiler`, `b2b-lead-dns-contact-auditor`, and `gdpr-cookie-broken-link-shield`.
 
 ## Zero-Dependency CLI
 
