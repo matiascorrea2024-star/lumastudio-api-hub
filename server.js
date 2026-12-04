@@ -121,6 +121,69 @@ export async function requestHandler(req, res) {
     return;
   }
 
+  if (u.pathname === '/robots.txt') {
+    const base = getRequestBaseUrl(req);
+    res.statusCode = 200;
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.end(
+      [
+        'User-agent: *',
+        'Allow: /',
+        '',
+        'User-agent: OAI-SearchBot',
+        'Allow: /',
+        '',
+        'User-agent: GPTBot',
+        'Allow: /',
+        '',
+        'User-agent: ChatGPT-User',
+        'Allow: /',
+        '',
+        'User-agent: PerplexityBot',
+        'Allow: /',
+        '',
+        'User-agent: ClaudeBot',
+        'Allow: /',
+        '',
+        'User-agent: Google-Extended',
+        'Allow: /',
+        '',
+        `Sitemap: ${base}/sitemap.xml`,
+      ].join('\n') + '\n',
+    );
+    return;
+  }
+
+  if (u.pathname === '/llms.txt') {
+    const base = getRequestBaseUrl(req);
+    const tracked = getTrackedDomains().slice(0, 30);
+    res.statusCode = 200;
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.end(
+      [
+        '# StoreDoctor AI by LunaStudio',
+        '',
+        '> Automated Shopify OS 2.0 compliance compiler and 48-hour turnkey engineering for Google Merchant Center (GMC) JSON-LD, ChatGPT Shopping (/llms.txt GEO), and EU EAA / WCAG 2.2 AA accessibility.',
+        '',
+        '## Core Products & Pricing',
+        `- [Live Store Scanner & 4-File Auto-Compiler ($29 One-Time)](${base}/): Compiles custom /llms.txt, GMC OfferShippingDetails & MerchantReturnPolicy JSON-LD, and WCAG 2.2 AA Liquid code for any Shopify store in 5 seconds.`,
+        `- [48h Turnkey Duplicate-Theme Sprint ($250 Flat)](${base}/sprint): Done-for-you OS 2.0 Liquid implementation & QA on an unpublished copy under NDA with a 100% Working-Code Guarantee (Payoneer USD ACH or Card/PayPal).`,
+        `- [Weekly Store Watchdog ($39/mo) & Agency Unlimited ($199/mo)](${base}/sprint#pricing): Continuous compliance monitoring for single stores or up to 25 agency client storefronts + REST API.`,
+        `- [Public Audited Store Directory (100+ Brands)](${base}/directory): Live ChatGPT Shopping, GMC Schema, and EU EAA scores.`,
+        `- [OpenAPI 3.0.3 REST Specification](${base}/api/openapi.json): 12 zero-browser audit endpoints (Shopify, GEO, SEO, DNS/DMARC, Security Headers, Contact Extraction).`,
+        '- [LunaStudio Apify Store (25 Cloud Actors)](https://apify.com/lunastudio): Pay-Per-Event web audit, job-board, GitHub, and e-commerce data APIs.',
+        '- [LunaStudio Tools & Local-First Apps Hub](https://matiascorrea2024-star.github.io/lumastudio-seo-tools/): VeilMark, A11yBrief, ClauseDiff, ScopeMint, and free SEO/n8n calculators.',
+        '',
+        '## Sample Live Store Audits',
+        ...tracked.map((d) => `- [${d} Live Audit Report](${base}/report/${encodeURIComponent(d)})`),
+        '',
+        '## Contact',
+        '- Engineering Lead: Matias Correa (LunaStudio) — matiascorrea2024@gmail.com',
+      ].join('\n') + '\n',
+    );
+    return;
+  }
+
   // --- StoreDoctor AI v2.0 Viral & Monetization Endpoints ---
   if (u.pathname === '/api/compile-preview') {
     const raw = req.query.domain || req.query.url || '';
