@@ -26,3 +26,12 @@ Production REST API (Node.js, zero headless browser bloat) serving **12** high-s
 npm start
 # Server listens on 0.0.0.0:${PORT:-3000}
 ```
+
+---
+
+## Managed Remediation & White-Label Implementation
+
+Every audit endpoint returns a structured `next_steps_fix` object with recommended production remediation paths. If your scan surfaces critical EU EAA / WCAG 2.2 AA gaps, Google Merchant Center JSON-LD mismatches, or checkout friction, LunaStudio provides fixed-scope turnkey code remediation within 24 to 48 hours:
+
+1. **Direct Priority Sprint (24-48h SLA | Agency White-Label Available):** https://matiascorrea2024-star.github.io/lumastudio-seo-tools/shopify-shield.html
+2. **Verified Fiverr Escrow Tiers ($45 / $125 / $295):** https://www.fiverr.com/matiascorreaxls/fix-shopify-wcag-and-eu-eaa-accessibility-bugs
