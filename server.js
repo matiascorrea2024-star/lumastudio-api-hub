@@ -11,6 +11,7 @@ import {
   handlePayPalIpn,
   checkNonceStatus,
   verifyUnlockToken,
+  getPayPalStats,
 } from './lib/paypal_ipn.js';
 import {
   renderBadgeSvg,
@@ -78,7 +79,8 @@ function wrapRes(res, reqRef, pathname) {
       !pathname.includes('openapi') &&
       pathname !== '/api/compile-preview' &&
       pathname !== '/api/unlock-status' &&
-      pathname !== '/api/download-pack'
+      pathname !== '/api/download-pack' &&
+      pathname !== '/api/paypal-stats'
     ) {
       obj.next_steps_fix = buildApiNextStepsFix(reqRef.query?.action || '', obj, reqRef);
     }
@@ -143,6 +145,11 @@ export async function requestHandler(req, res) {
     const d = req.query.domain || '';
     const n = req.query.nonce || '';
     res.status(200).json(checkNonceStatus(d, n));
+    return;
+  }
+
+  if (u.pathname === '/api/paypal-stats') {
+    res.status(200).json(getPayPalStats());
     return;
   }
 
