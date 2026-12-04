@@ -112,6 +112,13 @@ export async function requestHandler(req, res) {
     return;
   }
 
+  if (u.pathname === '/lunastudiostoredoctorv2026.txt') {
+    res.statusCode = 200;
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.end('lunastudiostoredoctorv2026');
+    return;
+  }
+
   // --- StoreDoctor AI v2.0 Viral & Monetization Endpoints ---
   if (u.pathname === '/api/compile-preview') {
     const raw = req.query.domain || req.query.url || '';
