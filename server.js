@@ -321,7 +321,7 @@ export async function requestHandler(req, res) {
       res.statusCode = 200;
       res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
       res.setHeader('Cache-Control', 'public, max-age=3600');
-      res.end(renderBadgeSvg(compiled.domain, compiled.beforeScore));
+      res.end(renderBadgeSvg(compiled.domain, compiled.beforeScore, compiled.issues?.length ?? 1));
     } catch (_err) {
       res.statusCode = 200;
       res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
