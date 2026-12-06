@@ -11,8 +11,11 @@ import {
 } from '../lib/paypal_ipn.js';
 import {
   renderBadgeSvg,
+  renderBattleHtml,
+  renderDealRoomHtml,
   renderDirectoryHtml,
   renderSitemapXml,
+  renderSprintHtml,
 } from '../lib/viral_pages.js';
 import { SEEDED_BRANDS } from '../lib/compiler.js';
 import { requestHandler } from '../server.js';
@@ -133,6 +136,45 @@ test('SVG badge, Directory & Sitemap render cleanly with XSS escaping', () => {
   assert.ok(xml.includes('<urlset'));
   assert.ok(xml.includes('/report/orbitkey.com'));
   assert.ok(xml.includes('/vs/orbitkey.com/bellroy.com'));
+});
+
+test('CRO v5.1: /sprint, /vs and /deal remove mailto dead-ends with inline KV scope forms and honest gap colors', () => {
+  const base = 'https://storedoctor.storedoctor-ai.workers.dev';
+  const sprintHtml = renderSprintHtml(base);
+  assert.ok(sprintHtml.includes('id="request-sprint"'));
+  assert.ok(sprintHtml.includes('id="sprintPageForm"'));
+  assert.ok(sprintHtml.includes('href="#request-sprint"'));
+
+  const mockA = {
+    domain: 'alpha-store.com',
+    brandName: 'Alpha Store',
+    beforeScore: 86,
+    projectedAfterScore: 98,
+    subscores: { shopifyGmcEaa: 80, aiSearchGeo: 90, dnsTrust: 88 },
+    issues: ['Missing /llms.txt', 'Missing ReturnPolicy JSON-LD'],
+    files: {},
+  };
+  const mockB = {
+    domain: 'beta-store.com',
+    brandName: 'Beta Store',
+    beforeScore: 54,
+    projectedAfterScore: 96,
+    subscores: { shopifyGmcEaa: 45, aiSearchGeo: 50, dnsTrust: 70 },
+    issues: ['Missing Product shippingDetails', 'WCAG focus ring missing', 'Missing /llms.txt'],
+    files: {},
+  };
+  const vsHtml = renderBattleHtml(mockA, mockB, base);
+  assert.ok(vsHtml.includes('id="request-sprint"'));
+  assert.ok(vsHtml.includes('id="vsSprintForm"'));
+  assert.ok(vsHtml.includes('2 GAPS REMAINING'));
+  assert.ok(!vsHtml.includes('color:#0a6847">86/100'));
+
+  const links = buildPayPalLinks('beta-store.com', base, 'n123');
+  const dealHtml = renderDealRoomHtml(mockB, links, base);
+  assert.ok(dealHtml.includes('id="request-sprint"'));
+  assert.ok(dealHtml.includes('id="dealSprintForm"'));
+  assert.ok(dealHtml.includes("primaryHref: '#request-sprint'") || dealHtml.includes('"primaryHref":"#request-sprint"'));
+  assert.ok(dealHtml.includes("t.primaryHref.startsWith('#') ? '_self' : '_blank'"));
 });
 
 test('HTTP server serves v2.0.0 /health, /directory, /sitemap.xml, blocks unsigned download, and preserves /api/calc-fees', async () => {
