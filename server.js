@@ -205,6 +205,46 @@ export async function requestHandler(req, res) {
     return;
   }
 
+  if (u.pathname === '/api/request-sprint' && req.method === 'POST') {
+    const body = typeof req.body === 'object' && req.body !== null ? req.body : {};
+    const email = String(body.work_email || '').trim().toLowerCase().slice(0, 140);
+    const domain = String(body.domain || '').trim().toLowerCase().replace(/^https?:\/\//i, '').split('/')[0].slice(0, 120);
+    if (!email || !email.includes('@') || !domain) {
+      res.status(400).json({ ok: false, error: 'Valid work_email and domain are required' });
+      return;
+    }
+    const payload = {
+      work_email: email,
+      name: String(body.name || '').trim().slice(0, 100),
+      domain,
+      rail: String(body.scope || body.rail || 'Free Duplicate-Theme Preview -> $250 Full Sprint').slice(0, 140),
+      scope: String(body.scope || body.rail || '').slice(0, 140),
+      notes: String(body.notes || '').trim().slice(0, 400),
+      page: String(body.page || '/origin').slice(0, 120),
+    };
+    const fallbackLeadId = 'SPR-' + Date.now().toString(36).toUpperCase();
+    console.log(JSON.stringify({ event: 'origin_sprint_lead_received', leadId: fallbackLeadId, ...payload }));
+    try {
+      const edgeResp = await fetch('https://storedoctor.storedoctor-ai.workers.dev/api/request-sprint', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'User-Agent': 'StoreDoctor-Origin-Relay/2.0' },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(8000),
+      });
+      if (edgeResp.ok) {
+        const d = await edgeResp.json();
+        if (d && d.ok) {
+          res.status(200).json(d);
+          return;
+        }
+      }
+    } catch (_err) {
+      // Fall back to logged origin confirmation so prospects never hit 404/500
+    }
+    res.status(200).json({ ok: true, leadId: fallbackLeadId, domain, work_email: email, relay: 'origin-logged' });
+    return;
+  }
+
   if (u.pathname === '/api/paypal-ipn' && req.method === 'POST') {
     // Acknowledge 200 immediately per PayPal IPN protocol, then verify asynchronously
     res.statusCode = 200;

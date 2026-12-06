@@ -138,12 +138,15 @@ test('SVG badge, Directory & Sitemap render cleanly with XSS escaping', () => {
   assert.ok(xml.includes('/vs/orbitkey.com/bellroy.com'));
 });
 
-test('CRO v5.1: /sprint, /vs and /deal remove mailto dead-ends with inline KV scope forms and honest gap colors', () => {
+test('CRO v5.2: /sprint, /vs and /deal expose 3-field $0-upfront XSS-safe forms, $79 GMC tier, and honest gap colors', () => {
   const base = 'https://storedoctor.storedoctor-ai.workers.dev';
   const sprintHtml = renderSprintHtml(base);
   assert.ok(sprintHtml.includes('id="request-sprint"'));
   assert.ok(sprintHtml.includes('id="sprintPageForm"'));
   assert.ok(sprintHtml.includes('href="#request-sprint"'));
+  assert.ok(sprintHtml.includes('$79'));
+  assert.ok(sprintHtml.includes('$0 Upfront'));
+  assert.ok(!sprintHtml.includes('st.innerHTML'));
 
   const mockA = {
     domain: 'alpha-store.com',
