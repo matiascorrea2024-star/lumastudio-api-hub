@@ -26,7 +26,7 @@ import {
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 3000);
 const INDEX_HTML = fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf-8');
-const PUBLIC_BASE = (process.env.PUBLIC_BASE_URL || 'https://lumastudio-api-hub.onrender.com').replace(/\/+$/, '');
+const PUBLIC_BASE = (process.env.PUBLIC_BASE_URL || 'https://storedoctor.storedoctor-ai.workers.dev').replace(/\/+$/, '');
 
 function getRequestBaseUrl(req) {
   const proto = req.headers['x-forwarded-proto'] || 'https';
@@ -57,15 +57,14 @@ function buildApiNextStepsFix(action, obj, reqRef) {
       : `${PUBLIC_BASE}/`,
     turnkey_priority_sprint: {
       sla: '24_to_48_hours',
+      upfront_deposit_usd: 0,
+      gmc_schema_rescue_usd: 79,
+      full_sprint_usd: 250,
       flat_price_usd: 250,
+      guarantee: 'Installed on unpublished duplicate theme first — pay only after Google Rich Results & axe-core pass',
       white_label_agency_ready: true,
       payment_rails: 'Payoneer USD ACH (XX-1737) / Corporate Card / PayPal',
       brief_and_booking_url: 'https://storedoctor.storedoctor-ai.workers.dev/sprint',
-    },
-    marketplace_escrow_option: {
-      platform: 'Fiverr',
-      tiers_usd: [45, 125, 295],
-      checkout_url: 'https://www.fiverr.com/matiascorreaxls/fix-shopify-wcag-and-eu-eaa-accessibility-bugs',
     },
   };
 }
