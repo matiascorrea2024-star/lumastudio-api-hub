@@ -1,19 +1,18 @@
-# StoreDoctor AI v2.0 & LumaStudio Web Audit API Hub
+# StoreDoctor AI v3.4 & LunaStudio Web Audit API Hub
 
-![Live Score Badge](https://lumastudio-api-hub.onrender.com/badge/orbitkey.com.svg)
+![Live Score Badge](https://storedoctor.storedoctor-ai.workers.dev/badge/orbitkey.com.svg)
 
-Zero-dependency Node.js 20 ESM **Live ChatGPT Shopping (GEO), Google Merchant Center Schema & EU EAA / WCAG 2.2 Auto-Compiler**, **Head-to-Head Competitor Battle Engine**, **Dynamic SVG Verification Badge Server**, and **12-Endpoint OpenAPI 3.0.3 REST Hub**.
+Zero-dependency Node.js 20 ESM **Live ChatGPT Shopping (GEO), Google Merchant Center Schema & EU EAA / WCAG 2.2 Auto-Compiler**, **Head-to-Head Competitor Battle Engine**, **Dynamic SVG Verification Badge Server**, and **12-Endpoint OpenAPI 3.0.3 REST Hub** — fronted globally by Cloudflare Edge Workers (`v3.4.0`).
 
 ## Live Public Endpoints
 
-- **Edge CDN Instant UI (`~25ms` load):** https://matiascorrea2024-star.github.io/lumastudio-seo-tools/storedoctor.html
-- **Live Cloud Auto-Compiler:** https://lumastudio-api-hub.onrender.com/
-- **Sample Pre-Compiled Store Report:** https://lumastudio-api-hub.onrender.com/report/orbitkey.com
-- **Head-to-Head Competitor Battle:** https://lumastudio-api-hub.onrender.com/vs/orbitkey.com/bellroy.com
-- **Public Audited Brand Index (75+ DTC stores & 15 battles):** https://lumastudio-api-hub.onrender.com/directory
-- **OpenAPI 3.0.3 Spec:** https://lumastudio-api-hub.onrender.com/api/openapi.json
+- **Cloudflare Edge Live Auto-Compiler (`0 ms` cache):** https://storedoctor.storedoctor-ai.workers.dev/
+- **Sample Pre-Compiled Store Report:** https://storedoctor.storedoctor-ai.workers.dev/report/orbitkey.com
+- **Head-to-Head Competitor Battle:** https://storedoctor.storedoctor-ai.workers.dev/vs/orbitkey.com/bellroy.com
+- **Public Audited Brand Index (160+ DTC stores & battles):** https://storedoctor.storedoctor-ai.workers.dev/directory
+- **OpenAPI 3.0.3 Spec:** https://storedoctor.storedoctor-ai.workers.dev/api/openapi.json
 - **RapidAPI Marketplace:** https://rapidapi.com/MatiasCorrea-QgkuqNijU/api/lumastudio-web-audit-seo-geo-api
-- **Apify Store (Bulk Actors):** https://apify.com/lunastudio
+- **Apify Store (25 Zero-Browser Actors):** https://apify.com/lunastudio
 
 ## Install as AI Agent Skills (`skills.sh`)
 
@@ -37,16 +36,16 @@ node cli/store-doctor.mjs --vs orbitkey.com bellroy.com
 ## Embed a Live Verification Badge
 
 ```html
-<a href="https://lumastudio-api-hub.onrender.com/report/yourdomain.com">
-  <img src="https://lumastudio-api-hub.onrender.com/badge/yourdomain.com.svg" alt="AI-Shopping and EU EAA Score" height="28" />
+<a href="https://storedoctor.storedoctor-ai.workers.dev/report/yourdomain.com">
+  <img src="https://storedoctor.storedoctor-ai.workers.dev/badge/yourdomain.com.svg" alt="AI-Shopping and EU EAA Score" height="28" />
 </a>
 ```
 
-## Automated Remediation & Enterprise Options
+## Automated Remediation & Turnkey Options ($0 Upfront)
 
 - **$29 Instant Self-Serve Fix Pack:** Auto-compiled `llms.txt`, native Shopify GMC/GEO Product JSON-LD snippet, native EU EAA / WCAG 2.2 AA Liquid shield, and 3-minute duplicate-theme guide unlocked automatically via PayPal IPN (`POST /api/paypal-ipn`).
-- **$39/mo Store Watchdog / $199/mo Agency Unlimited (25 stores + API):** Automated weekly regression scans via PayPal Subscriptions.
-- **$290 Agency White-Label / $350 Turnkey Duplicate-Theme Install (24–48h):** [https://matiascorrea2024-star.github.io/lumastudio-seo-tools/shopify-shield.html](https://matiascorrea2024-star.github.io/lumastudio-seo-tools/shopify-shield.html) (Payoneer USD ACH / Corporate Card / PayPal / Fiverr Escrow).
+- **$79 24h GMC Schema Rescue / $250 Full 48h Duplicate-Theme Sprint ($0 Upfront):** Installed on an unpublished duplicate theme first — pay only after Google Rich Results & axe-core verification pass: [https://storedoctor.storedoctor-ai.workers.dev/sprint](https://storedoctor.storedoctor-ai.workers.dev/sprint) (Payoneer USD ACH / Corporate Card / PayPal).
+- **$39/mo Store Watchdog / $199/mo Agency Partner (25 stores + REST API):** Automated weekly regression scans.
 
 ## Local Development & Tests
 
