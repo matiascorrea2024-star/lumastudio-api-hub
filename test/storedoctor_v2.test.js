@@ -8,12 +8,14 @@ import {
   verifyUnlockToken,
   handlePayPalIpn,
   checkNonceStatus,
+  getPayPalStats,
 } from '../lib/paypal_ipn.js';
 import {
   renderBadgeSvg,
   renderBattleHtml,
   renderDealRoomHtml,
   renderDirectoryHtml,
+  renderReportHtml,
   renderSitemapXml,
   renderSprintHtml,
 } from '../lib/viral_pages.js';
@@ -112,7 +114,68 @@ test('PayPal IPN verifies VERIFIED $29 payment, rejects INVALID, wrong receiver,
     assert.equal(res4.ok, true);
     assert.equal(checkNonceStatus('cheak.com', 'subnonce1').unlocked, true);
 
-    // 6. PayPal INVALID rejected
+    // 6. Multi-currency Fix Pack IPNs (GBP 23, EUR 27, CHF 26, SEK 310) must be accepted and FX-normalized
+    const gbpForm = new URLSearchParams({
+      receiver_email: PAYPAL_BUSINESS,
+      payment_status: 'Completed',
+      mc_gross: '23.00',
+      mc_currency: 'GBP',
+      txn_id: 'TXN_TEST_GBP23',
+      payer_email: 'ukbuyer@example.co.uk',
+      custom: 'fixpack|orbitkey.com|noncegbp23',
+    }).toString();
+    const resGbp = await handlePayPalIpn(gbpForm, verifyUrl);
+    assert.equal(resGbp.ok, true);
+    assert.equal(resGbp.verified, true);
+    assert.equal(resGbp.record.currency, 'GBP');
+    assert.equal(resGbp.record.grossUsd, 29.21);
+    assert.equal(checkNonceStatus('orbitkey.com', 'noncegbp23').unlocked, true);
+
+    const eurForm = new URLSearchParams({
+      receiver_email: PAYPAL_BUSINESS,
+      payment_status: 'Completed',
+      mc_gross: '27.00',
+      mc_currency: 'EUR',
+      txn_id: 'TXN_TEST_EUR27',
+      payer_email: 'eubuyer@example.de',
+      custom: 'fixpack|bellroy.com|nonceeur27',
+    }).toString();
+    const resEur = await handlePayPalIpn(eurForm, verifyUrl);
+    assert.equal(resEur.ok, true);
+    assert.equal(resEur.record.currency, 'EUR');
+    assert.equal(resEur.record.grossUsd, 29.16);
+
+    const chfForm = new URLSearchParams({
+      receiver_email: PAYPAL_BUSINESS,
+      payment_status: 'Completed',
+      mc_gross: '26.00',
+      mc_currency: 'CHF',
+      txn_id: 'TXN_TEST_CHF26',
+      payer_email: 'chbuyer@example.ch',
+      custom: 'fixpack|cheak.com|noncechf26',
+    }).toString();
+    const resChf = await handlePayPalIpn(chfForm, verifyUrl);
+    assert.equal(resChf.ok, true);
+    assert.equal(resChf.record.grossUsd, 29.38);
+
+    const sekForm = new URLSearchParams({
+      receiver_email: PAYPAL_BUSINESS,
+      payment_status: 'Completed',
+      mc_gross: '310.00',
+      mc_currency: 'SEK',
+      txn_id: 'TXN_TEST_SEK310',
+      payer_email: 'sebuyer@example.se',
+      custom: 'fixpack|allbirds.com|noncesek310',
+    }).toString();
+    const resSek = await handlePayPalIpn(sekForm, verifyUrl);
+    assert.equal(resSek.ok, true);
+    assert.ok(resSek.record.grossUsd >= 28 && resSek.record.grossUsd <= 30, 'SEK 310 must FX-normalize to ~$28.83 USD, not $310');
+
+    const stats = getPayPalStats();
+    assert.equal(stats.ok, true);
+    assert.ok(stats.totalGrossUsd < 500, `Expected FX-normalized totalGrossUsd, got ${stats.totalGrossUsd}`);
+
+    // 7. PayPal INVALID rejected
     mockReply = 'INVALID';
     const res5 = await handlePayPalIpn(okForm.replace('TXN_TEST_001', 'TXN_TEST_004'), verifyUrl);
     assert.equal(res5.ok, false);
@@ -143,10 +206,15 @@ test('CRO v5.2: /sprint, /vs and /deal expose 3-field $0-upfront XSS-safe forms,
   const sprintHtml = renderSprintHtml(base);
   assert.ok(sprintHtml.includes('id="request-sprint"'));
   assert.ok(sprintHtml.includes('id="sprintPageForm"'));
+  assert.ok(sprintHtml.includes('id="sprintMiniAuditForm"'));
+  assert.ok(sprintHtml.includes('XX-1737'));
+  assert.ok(sprintHtml.includes('notify_url='));
+  assert.ok(sprintHtml.includes('cancel_return='));
   assert.ok(sprintHtml.includes('href="#request-sprint"'));
   assert.ok(sprintHtml.includes('$79'));
   assert.ok(sprintHtml.includes('$0 Upfront'));
   assert.ok(!sprintHtml.includes('st.innerHTML'));
+  assert.ok(!sprintHtml.includes('$49'));
 
   const mockA = {
     domain: 'alpha-store.com',
@@ -173,7 +241,21 @@ test('CRO v5.2: /sprint, /vs and /deal expose 3-field $0-upfront XSS-safe forms,
   assert.ok(!vsHtml.includes('color:#0a6847">86/100'));
 
   const links = buildPayPalLinks('beta-store.com', base, 'n123');
+  assert.ok(links.paypalGmc79Url.includes('amount=79.00'));
+  assert.ok(links.paypalGmc79Url.includes('notify_url='));
+  const reportHtml = renderReportHtml({
+    ...mockB,
+    previewFiles: [{ filename: 'llms.txt', visibleLines: 4, lockedLines: 20, previewText: '# Beta Store' }],
+    totalCompiledLines: 120,
+    sampleProductTitles: ['Sample SKU'],
+    hasOverlayRisk: false,
+    techStack: ['Shopify'],
+    hasLlmsTxt: false,
+  }, links, {}, base);
+  assert.ok(reportHtml.includes('reportFreeSnippet'));
+  assert.ok(reportHtml.includes('XX-1737'));
   const dealHtml = renderDealRoomHtml(mockB, links, base);
+  assert.ok(dealHtml.includes('XX-1737'));
   assert.ok(dealHtml.includes('id="request-sprint"'));
   assert.ok(dealHtml.includes('id="dealSprintForm"'));
   assert.ok(dealHtml.includes("primaryHref: '#request-sprint'") || dealHtml.includes('"primaryHref":"#request-sprint"'));
