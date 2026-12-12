@@ -86,7 +86,7 @@
       <div class="card">
         <div class="k" style="color:var(--accent);font-weight:600;">LIVE AUTO-COMPILER &middot; CLOUDFLARE EDGE 0 MS</div>
         <h3 style="margin-top:8px;">Compile Your Free Code Preview</h3>
-        <form class="bar" onsubmit="event.preventDefault(); const d=this.d.value.trim().replace(/^https?:\/\//i,'').split('/')[0]; if(d) location.href='/report/'+encodeURIComponent(d);">
+        <form class="bar" onsubmit="event.preventDefault(); const d=this.d.value.trim().replace(/^https?:\/\//i,'').split('/')[0]; const qc=new URLSearchParams(location.search).get('currency'); if(d) location.href='/report/'+encodeURIComponent(d)+(qc?'?currency='+encodeURIComponent(qc):'');">
           <input name="d" type="text" placeholder="yourstore.com (e.g. orbitkey.com)" required />
           <button class="btn primary" type="submit">Scan Free &rarr;</button>
         </form>
@@ -104,7 +104,7 @@
       <div class="card">
         <div class="k" style="color:var(--warn);font-weight:600;">HEAD-TO-HEAD COMPETITOR BATTLE</div>
         <h2 style="margin-top:6px;">Compare Any Two Stores Side-by-Side</h2>
-        <form class="bar" onsubmit="event.preventDefault(); const a=this.a.value.trim().replace(/^https?:\/\//i,'').split('/')[0]; const b=this.b.value.trim().replace(/^https?:\/\//i,'').split('/')[0]; if(a&&b) location.href='/vs/'+encodeURIComponent(a)+'/'+encodeURIComponent(b);">
+        <form class="bar" onsubmit="event.preventDefault(); const a=this.a.value.trim().replace(/^https?:\/\//i,'').split('/')[0]; const b=this.b.value.trim().replace(/^https?:\/\//i,'').split('/')[0]; const qc=new URLSearchParams(location.search).get('currency'); if(a&&b) location.href='/vs/'+encodeURIComponent(a)+'/'+encodeURIComponent(b)+(qc?'?currency='+encodeURIComponent(qc):'');">
           <input name="a" type="text" placeholder="Store A (e.g. orbitkey.com)" required />
           <input name="b" type="text" placeholder="Competitor B (e.g. bellroy.com)" required />
           <button class="btn" type="submit">Compare Head-to-Head &rarr;</button>
