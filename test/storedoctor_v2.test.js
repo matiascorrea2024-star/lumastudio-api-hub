@@ -9,6 +9,7 @@ import {
   handlePayPalIpn,
   checkNonceStatus,
   getPayPalStats,
+  toUsdEquivalent,
 } from '../lib/paypal_ipn.js';
 import {
   renderBadgeSvg,
@@ -175,7 +176,108 @@ test('PayPal IPN verifies VERIFIED $29 payment, rejects INVALID, wrong receiver,
     assert.equal(stats.ok, true);
     assert.ok(stats.totalGrossUsd < 500, `Expected FX-normalized totalGrossUsd, got ${stats.totalGrossUsd}`);
 
-    // 7. PayPal INVALID rejected
+    // 7. $12 SaaS passes (EUR 11.00, MXN 229.00), $19 kits (EUR 18.00, MXN 360.00), omitted/unpiped custom, mc_gross='0' subscr_signup, and unknown currency rejection
+    const passEur11 = await handlePayPalIpn(new URLSearchParams({
+      receiver_email: PAYPAL_BUSINESS,
+      payment_status: 'Completed',
+      mc_gross: '11.00',
+      mc_currency: 'EUR',
+      txn_id: 'TXN_TEST_PASS_EUR11',
+      item_name: 'CraftApp Hub Single Pass (30 Days)',
+      custom: 'craftapp-hub|single-30|craftapp-hub.pages.dev',
+    }).toString(), verifyUrl);
+    assert.equal(passEur11.ok, true);
+    assert.equal(passEur11.record.grossUsd, 11.88);
+    assert.equal(passEur11.record.tier, 'craftapp-hub');
+
+    const passMxn229 = await handlePayPalIpn(new URLSearchParams({
+      receiver_email: PAYPAL_BUSINESS,
+      payment_status: 'Completed',
+      mc_gross: '229.00',
+      mc_currency: 'MXN',
+      txn_id: 'TXN_TEST_PASS_MXN229',
+      item_name: 'RateCraft Pro Monthly Pass',
+      custom: 'ratecraft|monthly|ratecraft-app.pages.dev',
+    }).toString(), verifyUrl);
+    assert.equal(passMxn229.ok, true);
+    assert.equal(passMxn229.record.grossUsd, 11.45);
+
+    const kitEur18 = await handlePayPalIpn(new URLSearchParams({
+      receiver_email: PAYPAL_BUSINESS,
+      payment_status: 'Completed',
+      mc_gross: '18.00',
+      mc_currency: 'EUR',
+      txn_id: 'TXN_TEST_KIT_EUR18',
+      item_name: 'Shopify GMC Native Schema Liquid Kit',
+      custom: 'merchantschema-kit|merchantschema-guard.surge.sh',
+    }).toString(), verifyUrl);
+    assert.equal(kitEur18.ok, true);
+    assert.equal(kitEur18.record.grossUsd, 19.44);
+    assert.equal(kitEur18.record.domain, 'merchantschema-guard.surge.sh');
+
+    const kitMxn360OmittedCustom = await handlePayPalIpn(new URLSearchParams({
+      receiver_email: PAYPAL_BUSINESS,
+      payment_status: 'Completed',
+      mc_gross: '360.00',
+      mc_currency: 'MXN',
+      txn_id: 'TXN_TEST_KIT_MXN360_NOCUSTOM',
+      item_name: 'AI Search GEO llms.txt Agency Audit Kit',
+    }).toString(), verifyUrl);
+    assert.equal(kitMxn360OmittedCustom.ok, true);
+    assert.equal(kitMxn360OmittedCustom.record.grossUsd, 18);
+    assert.ok(kitMxn360OmittedCustom.record.domain.includes('llms.txt'));
+
+    const unpipedCustom = await handlePayPalIpn(new URLSearchParams({
+      receiver_email: PAYPAL_BUSINESS,
+      payment_status: 'Completed',
+      mc_gross: '19.00',
+      mc_currency: 'USD',
+      txn_id: 'TXN_TEST_UNPIPED_CUSTOM',
+      item_name: 'VeilMark Pro Lifetime License',
+      custom: 'veilmark-pro',
+    }).toString(), verifyUrl);
+    assert.equal(unpipedCustom.ok, true);
+    assert.equal(unpipedCustom.record.domain, 'veilmark-pro');
+
+    // Fixpack EUR 15.00 (< $20 fixpack floor) still rejected
+    const fixUnder = await handlePayPalIpn(new URLSearchParams({
+      receiver_email: PAYPAL_BUSINESS,
+      payment_status: 'Completed',
+      mc_gross: '15.00',
+      mc_currency: 'EUR',
+      txn_id: 'TXN_TEST_FIXUNDER15',
+      custom: 'fixpack|orbitkey.com|nonceunder15',
+    }).toString(), verifyUrl);
+    assert.equal(fixUnder.ok, false);
+    assert.equal(fixUnder.reason, 'status_or_amount_not_eligible');
+
+    // subscr_signup with literal mc_gross='0' uses mc_amount3
+    const subZeroGross = await handlePayPalIpn(new URLSearchParams({
+      receiver_email: PAYPAL_BUSINESS,
+      txn_type: 'subscr_signup',
+      subscr_id: 'I-SUBZERO39',
+      mc_gross: '0',
+      mc_amount3: '39.00',
+      mc_currency: 'USD',
+      custom: 'sub39|orbitkey.com|subzero39',
+    }).toString(), verifyUrl);
+    assert.equal(subZeroGross.ok, true);
+    assert.equal(subZeroGross.record.grossUsd, 39);
+
+    // Unknown currency rejected explicitly (not 1:1 USD)
+    assert.ok(Number.isNaN(toUsdEquivalent(10, 'JPY')));
+    const badCurrency = await handlePayPalIpn(new URLSearchParams({
+      receiver_email: PAYPAL_BUSINESS,
+      payment_status: 'Completed',
+      mc_gross: '2000',
+      mc_currency: 'JPY',
+      txn_id: 'TXN_TEST_BAD_JPY',
+      custom: 'fixpack|orbitkey.com|noncejpy',
+    }).toString(), verifyUrl);
+    assert.equal(badCurrency.ok, false);
+    assert.equal(badCurrency.reason, 'unsupported_currency');
+
+    // 8. PayPal INVALID rejected
     mockReply = 'INVALID';
     const res5 = await handlePayPalIpn(okForm.replace('TXN_TEST_001', 'TXN_TEST_004'), verifyUrl);
     assert.equal(res5.ok, false);
