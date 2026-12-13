@@ -147,6 +147,8 @@ export default async function handler(req, res) {
 
     return res.status(404).json({ ok: false, error: `Unknown action: ${action}` });
   } catch (err) {
-    return res.status(500).json({ ok: false, error: err && err.message ? err.message : 'Internal error' });
+    const msg = err && err.message ? err.message : 'Internal error';
+    const status = /invalid parameter|invalid or blocked|missing /i.test(msg) ? 400 : 500;
+    return res.status(status).json({ ok: false, error: msg });
   }
 }

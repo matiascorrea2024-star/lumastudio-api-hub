@@ -300,6 +300,43 @@ test('PayPal IPN verifies VERIFIED $29 payment, rejects INVALID, wrong receiver,
     assert.equal(subZeroGross.ok, true);
     assert.equal(subZeroGross.record.grossUsd, 39);
 
+    // Pending subscr_payment ($0.00 or $39.00) and $0.01 subscr_signup must be rejected
+    const pendingSubZero = await handlePayPalIpn(new URLSearchParams({
+      receiver_email: PAYPAL_BUSINESS,
+      txn_type: 'subscr_payment',
+      payment_status: 'Pending',
+      subscr_id: 'I-SUBPEND0',
+      mc_gross: '0.00',
+      mc_currency: 'USD',
+      custom: 'sub39|orbitkey.com|subpend0',
+    }).toString(), verifyUrl);
+    assert.equal(pendingSubZero.ok, false);
+    assert.equal(pendingSubZero.reason, 'status_or_amount_not_eligible');
+
+    const pendingSubFull = await handlePayPalIpn(new URLSearchParams({
+      receiver_email: PAYPAL_BUSINESS,
+      txn_type: 'subscr_payment',
+      payment_status: 'Pending',
+      subscr_id: 'I-SUBPEND39',
+      mc_gross: '39.00',
+      mc_currency: 'USD',
+      custom: 'sub39|orbitkey.com|subpend39',
+    }).toString(), verifyUrl);
+    assert.equal(pendingSubFull.ok, false);
+    assert.equal(pendingSubFull.reason, 'status_or_amount_not_eligible');
+
+    const lowSubSignup = await handlePayPalIpn(new URLSearchParams({
+      receiver_email: PAYPAL_BUSINESS,
+      txn_type: 'subscr_signup',
+      subscr_id: 'I-SUBLOW01',
+      mc_amount3: '0.01',
+      mc_currency: 'USD',
+      custom: 'sub39|orbitkey.com|sublow01',
+    }).toString(), verifyUrl);
+    assert.equal(lowSubSignup.ok, false);
+    assert.equal(lowSubSignup.reason, 'status_or_amount_not_eligible');
+    assert.equal(checkNonceStatus('orbitkey.com', 'sublow01').unlocked, false);
+
     // Unknown currency rejected explicitly (not 1:1 USD)
     assert.ok(Number.isNaN(toUsdEquivalent(10, 'JPY')));
     const badCurrency = await handlePayPalIpn(new URLSearchParams({
@@ -431,6 +468,11 @@ test('HTTP server serves v2.0.0 /health, /directory, /sitemap.xml, blocks unsign
     const fees = await (await fetch(`${base}/api/calc-fees?platform=stripe_us&amount=100`)).json();
     assert.equal(fees.gross, 100);
     assert.ok(fees.net > 90 && fees.net < 100);
+
+    const badFeesRes = await fetch(`${base}/api/run?action=calc-fees&platform=paypal_std&amount=NaN`);
+    assert.equal(badFeesRes.status, 400);
+    const badFeesJson = await badFeesRes.json();
+    assert.equal(badFeesJson.ok, false);
 
     const pii = await (await fetch(`${base}/api/redact-pii`, {
       method: 'POST',
