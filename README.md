@@ -12,7 +12,9 @@ Zero-dependency Node.js 20 ESM **Live ChatGPT Shopping (GEO), Google Merchant Ce
 - **Public Audited Brand Index (160+ DTC stores & battles):** https://storedoctor.storedoctor-ai.workers.dev/directory
 - **OpenAPI 3.0.3 Spec:** https://storedoctor.storedoctor-ai.workers.dev/api/openapi.json
 - **RapidAPI Marketplace:** https://rapidapi.com/MatiasCorrea-QgkuqNijU/api/lumastudio-web-audit-seo-geo-api
-- **Apify Store (25 Zero-Browser Actors):** https://apify.com/lunastudio
+- **Apify Store (22 Public Zero-Browser Actors):** https://apify.com/lunastudio
+- **Freelancer & Merchant Ecosystem (`$0` Edge Tools):** [CraftApp Hub](https://craftapp-hub.pages.dev/?utm_source=github&utm_medium=readme&utm_campaign=m3_ecosystem) · [ScopeCraft SOW](https://scopecraft-sow-64z.pages.dev/?utm_source=github&utm_medium=readme&utm_campaign=m3_ecosystem) · [RateCraft](https://ratecraft-app.pages.dev/?utm_source=github&utm_medium=readme&utm_campaign=m3_ecosystem) · [DisputeKit](https://disputekit-app.pages.dev/?utm_source=github&utm_medium=readme&utm_campaign=m3_ecosystem)
+- **Async Sprints & Payoneer Kits:** [Contra Profile & Kits](https://contra.com/matias_correa_rnw0nibm?utm_source=github&utm_medium=readme&utm_campaign=m3_ecosystem) · [StoreDoctor 48h Sprint](https://storedoctor.storedoctor-ai.workers.dev/sprint?utm_source=github&utm_medium=readme&utm_campaign=m3_ecosystem)
 
 ## Install as AI Agent Skills (`skills.sh`)
 
