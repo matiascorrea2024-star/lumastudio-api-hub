@@ -1,6 +1,9 @@
-import test from 'node:test';
+import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import http from 'node:http';
+import os from 'node:os';
+import path from 'node:path';
 import {
   PAYPAL_BUSINESS,
   buildPayPalLinks,
@@ -10,6 +13,8 @@ import {
   checkNonceStatus,
   getPayPalStats,
   toUsdEquivalent,
+  getUnlockStorePath,
+  resetUnlockStore,
 } from '../lib/paypal_ipn.js';
 import {
   renderBadgeSvg,
@@ -22,6 +27,30 @@ import {
 } from '../lib/viral_pages.js';
 import { SEEDED_BRANDS } from '../lib/compiler.js';
 import { requestHandler } from '../server.js';
+
+let suiteTmpDir;
+let suiteStorePath;
+let prevEnvUnlockPath;
+
+before(() => {
+  prevEnvUnlockPath = process.env.UNLOCK_STORE_PATH;
+  suiteTmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'storedoctor-ipn-test-'));
+  suiteStorePath = path.join(suiteTmpDir, 'unlocks.json');
+  process.env.UNLOCK_STORE_PATH = suiteStorePath;
+  resetUnlockStore();
+});
+
+after(() => {
+  if (prevEnvUnlockPath === undefined) {
+    delete process.env.UNLOCK_STORE_PATH;
+  } else {
+    process.env.UNLOCK_STORE_PATH = prevEnvUnlockPath;
+  }
+  resetUnlockStore(null);
+  if (suiteTmpDir) {
+    fs.rmSync(suiteTmpDir, { recursive: true, force: true });
+  }
+});
 
 test('PayPal links contain $29 one-time, $39/mo and $199/mo subscriptions with notify_url', () => {
   const links = buildPayPalLinks('orbitkey.com', 'https://lumastudio-api-hub.onrender.com', 'abc12345');
@@ -43,6 +72,11 @@ test('HMAC unlock token validates authentic signature and rejects tampering', ()
 });
 
 test('PayPal IPN verifies VERIFIED $29 payment, rejects INVALID, wrong receiver, and underpayment', async () => {
+  const ipnTmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'storedoctor-ipn-test-'));
+  const ipnStorePath = path.join(ipnTmpDir, 'unlocks.json');
+  process.env.UNLOCK_STORE_PATH = ipnStorePath;
+  resetUnlockStore(ipnStorePath);
+
   let mockReply = 'VERIFIED';
   const mockServer = http.createServer(async (req, res) => {
     let body = '';
@@ -56,6 +90,7 @@ test('PayPal IPN verifies VERIFIED $29 payment, rejects INVALID, wrong receiver,
   const verifyUrl = `http://127.0.0.1:${addr.port}/ipn`;
 
   try {
+    assert.equal(getUnlockStorePath(), ipnStorePath);
     // 1. Valid $29 payment
     const okForm = new URLSearchParams({
       receiver_email: PAYPAL_BUSINESS,
@@ -174,7 +209,8 @@ test('PayPal IPN verifies VERIFIED $29 payment, rejects INVALID, wrong receiver,
 
     const stats = getPayPalStats();
     assert.equal(stats.ok, true);
-    assert.ok(stats.totalGrossUsd < 500, `Expected FX-normalized totalGrossUsd, got ${stats.totalGrossUsd}`);
+    assert.equal(stats.verifiedPaymentsCount, 6);
+    assert.equal(stats.totalGrossUsd, 344.58);
 
     // 7. $12 SaaS passes (EUR 11.00, MXN 229.00), $19 kits (EUR 18.00, MXN 360.00), omitted/unpiped custom, mc_gross='0' subscr_signup, and unknown currency rejection
     const passEur11 = await handlePayPalIpn(new URLSearchParams({
@@ -282,8 +318,20 @@ test('PayPal IPN verifies VERIFIED $29 payment, rejects INVALID, wrong receiver,
     const res5 = await handlePayPalIpn(okForm.replace('TXN_TEST_001', 'TXN_TEST_004'), verifyUrl);
     assert.equal(res5.ok, false);
     assert.equal(res5.reason, 'paypal_invalid');
+
+    // 9. Exact FX-normalized final totals & isolated disk persistence
+    const finalStats = getPayPalStats();
+    assert.equal(finalStats.ok, true);
+    assert.equal(finalStats.verifiedPaymentsCount, 12);
+    assert.equal(finalStats.totalGrossUsd, 463.35);
+
+    const persisted = JSON.parse(fs.readFileSync(ipnStorePath, 'utf-8'));
+    assert.equal(Object.keys(persisted.seenTxns).length, 12);
   } finally {
     mockServer.close();
+    process.env.UNLOCK_STORE_PATH = suiteStorePath;
+    resetUnlockStore(null);
+    fs.rmSync(ipnTmpDir, { recursive: true, force: true });
   }
 });
 
@@ -414,6 +462,14 @@ test('HTTP server serves v2.0.0 /health, /directory, /sitemap.xml, blocks unsign
     const sprintBody = await sprintRes.text();
     assert.ok(sprintBody.includes('cmd=_xclick-subscriptions'));
     assert.ok(sprintBody.includes('notify_url='));
+
+    assert.equal(getUnlockStorePath(), suiteStorePath);
+    const statsRes = await fetch(`${base}/api/paypal-stats`);
+    assert.equal(statsRes.status, 200);
+    const statsJson = await statsRes.json();
+    assert.equal(statsJson.ok, true);
+    assert.equal(statsJson.verifiedPaymentsCount, 0);
+    assert.equal(statsJson.totalGrossUsd, 0);
   } finally {
     srv.close();
   }
