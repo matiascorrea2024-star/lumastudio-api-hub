@@ -27,6 +27,8 @@
     .btn.primary { background:var(--accent); border-color:var(--accent); }
     .btn.primary:hover { background:var(--accent-hover); border-color:var(--accent-hover); }
     .btn.alt { background:var(--surface); color:var(--ink); border-color:#cbc6b8; }
+    .btn.full { width:100%; }
+    .card-col { display:flex; flex-direction:column; justify-content:space-between; gap:16px; }
     .hero-split { padding:56px 0 48px; display:grid; grid-template-columns:minmax(0,1.12fr) minmax(0,0.88fr); gap:36px; align-items:center; }
     .eyebrow { font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:var(--accent); font-weight:600; }
     h1 { font-family:'Instrument Serif',Georgia,serif; font-weight:400; font-size:clamp(40px,5vw,60px); line-height:1.03; letter-spacing:-0.02em; margin:12px 0 16px; }
@@ -122,21 +124,45 @@
       <span class="eyebrow">SIMPLE PRICING</span>
       <h2>One Price Ladder Across Software &amp; Turnkey Engineering.</h2>
       <div class="grid-3">
-        <div class="card lift">
-          <div class="k">SELF-SERVE SOFTWARE</div>
-          <div class="price">$29 <small>one-time</small></div>
-          <p style="font-size:14px;color:var(--muted);margin:0;">Instant automated unlock of your store's 4 pre-compiled files via Card or PayPal IPN 24/7.</p>
+        <div class="card lift card-col">
+          <div>
+            <div class="k">SELF-SERVE SOFTWARE</div>
+            <div class="price">$29 <small>one-time</small></div>
+            <p style="font-size:14px;color:var(--muted);margin:0;">Instant automated unlock of your store's 4 pre-compiled files via Card or PayPal IPN 24/7.</p>
+          </div>
+          <a class="btn alt full" data-tier="fixpack_29" href="https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&amp;business=matiascorrea2024%40gmail.com&amp;item_name=StoreDoctor+AI+Custom+Fix+Pack&amp;amount=29.00&amp;currency_code=USD&amp;no_shipping=1&amp;rm=1&amp;custom=fixpack%7Cstoredoctor-home%7Chome29&amp;notify_url=https%3A%2F%2Fstoredoctor.storedoctor-ai.workers.dev%2Fapi%2Fpaypal-ipn&amp;return=https%3A%2F%2Fstoredoctor.storedoctor-ai.workers.dev%2F%3Fpaid%3D1%26tier%3Dfixpack&amp;cancel_return=https%3A%2F%2Fstoredoctor.storedoctor-ai.workers.dev%2F" target="_blank" rel="noopener">Unlock 4-File Pack ($29) &rarr;</a>
         </div>
-        <div class="card featured lift">
-          <div class="k">48H DUPLICATE-THEME SPRINT ($0 UPFRONT)</div>
-          <div class="price">$79 <small>GMC</small> &middot; $250 <small>Full Sprint</small></div>
-          <p style="font-size:14px;color:var(--muted);margin:0 0 14px;">Installed on an unpublished duplicate theme first &mdash; pay only after Google Rich Results &amp; axe-core pass (Payoneer ACH / Card / PayPal).</p>
-          <a class="btn primary" style="width:100%;" href="/sprint#request-sprint">Request Free Preview ($0 Upfront)</a>
+        <div class="card featured lift card-col">
+          <div>
+            <div class="k">48H DUPLICATE-THEME SPRINT ($0 UPFRONT)</div>
+            <div class="price">$79 <small>GMC</small> &middot; $250 <small>Full Sprint</small></div>
+            <p style="font-size:14px;color:var(--muted);margin:0;">Installed on an unpublished duplicate theme first &mdash; pay only after Google Rich Results &amp; axe-core pass (Payoneer ACH / Card / PayPal).</p>
+          </div>
+          <div style="display:grid;gap:8px;">
+            <a class="btn primary full" href="/sprint#request-sprint">Request Free Preview ($0 Upfront)</a>
+            <a class="btn alt full" data-tier="gmc_79" href="https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&amp;business=matiascorrea2024%40gmail.com&amp;item_name=LunaStudio+24h+Shopify+GMC+Schema+Rescue&amp;amount=79.00&amp;currency_code=USD&amp;no_shipping=1&amp;rm=1&amp;custom=gmc79%7Cstoredoctor-home%7Chome79&amp;notify_url=https%3A%2F%2Fstoredoctor.storedoctor-ai.workers.dev%2Fapi%2Fpaypal-ipn&amp;return=https%3A%2F%2Fstoredoctor.storedoctor-ai.workers.dev%2Fsprint%3Fpaid%3D1%26tier%3Dgmc79&amp;cancel_return=https%3A%2F%2Fstoredoctor.storedoctor-ai.workers.dev%2F" target="_blank" rel="noopener">Fast-Track $79 GMC Fix (PayPal / Card)</a>
+          </div>
         </div>
-        <div class="card lift">
-          <div class="k">RECURRING WATCHDOG</div>
-          <div class="price">$39&ndash;$199<small>/mo</small></div>
-          <p style="font-size:14px;color:var(--muted);margin:0;">Weekly single-store compliance monitoring ($39/mo) or Agency Unlimited across 25 stores + API ($199/mo).</p>
+        <div class="card lift card-col">
+          <div>
+            <div class="k">RECURRING WATCHDOG</div>
+            <div class="price">$39<small>/mo</small> &middot; $199<small>/mo</small></div>
+            <p style="font-size:14px;color:var(--muted);margin:0;">Weekly single-store compliance monitoring ($39/mo) or Agency Unlimited across 25 stores + API ($199/mo).</p>
+          </div>
+          <div style="display:grid;gap:8px;">
+            <a class="btn alt full" data-tier="watchdog_39m" href="https://www.paypal.com/cgi-bin/webscr?cmd=_xclick-subscriptions&amp;business=matiascorrea2024%40gmail.com&amp;item_name=StoreDoctor+Weekly+Watchdog+Store+Monitor&amp;a3=39.00&amp;p3=1&amp;t3=M&amp;src=1&amp;sra=1&amp;currency_code=USD&amp;no_shipping=1&amp;custom=sub39%7Cstoredoctor-home%7Csub39&amp;notify_url=https%3A%2F%2Fstoredoctor.storedoctor-ai.workers.dev%2Fapi%2Fpaypal-ipn&amp;return=https%3A%2F%2Fstoredoctor.storedoctor-ai.workers.dev%2F%3Fpaid%3D1%26tier%3Dsub39&amp;cancel_return=https%3A%2F%2Fstoredoctor.storedoctor-ai.workers.dev%2F" target="_blank" rel="noopener">Start Store Watchdog ($39/mo)</a>
+            <a class="btn alt full" data-tier="agency_199m" href="https://www.paypal.com/cgi-bin/webscr?cmd=_xclick-subscriptions&amp;business=matiascorrea2024%40gmail.com&amp;item_name=StoreDoctor+Agency+Unlimited+White-Label+25+Stores&amp;a3=199.00&amp;p3=1&amp;t3=M&amp;src=1&amp;sra=1&amp;currency_code=USD&amp;no_shipping=1&amp;custom=sub199%7Cstoredoctor-home%7Csub199&amp;notify_url=https%3A%2F%2Fstoredoctor.storedoctor-ai.workers.dev%2Fapi%2Fpaypal-ipn&amp;return=https%3A%2F%2Fstoredoctor.storedoctor-ai.workers.dev%2F%3Fpaid%3D1%26tier%3Dsub199&amp;cancel_return=https%3A%2F%2Fstoredoctor.storedoctor-ai.workers.dev%2F" target="_blank" rel="noopener">Start Agency 25 Stores ($199/mo)</a>
+          </div>
+        </div>
+      </div>
+      <div id="payoneer-ach-block" class="card" style="margin-top:20px;border-left:4px solid var(--accent);background:var(--accent-soft);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;">
+          <div style="max-width:700px;">
+            <div class="k" style="color:var(--accent);">B2B CORPORATE INVOICE &middot; PAYONEER USD ACH (XX-1737)</div>
+            <strong style="font-size:15.5px;">Pay via Payoneer USD ACH (Account ending XX-1737 &middot; 0&ndash;1% fee)</strong>
+            <p style="margin:4px 0 0;font-size:13.5px;color:var(--muted);">Request a B2B invoice for $79 GMC fixes, $250 Full Sprints, or $39/mo &ndash; $199/mo Watchdog retainers &mdash; payable Net-0 after verification passes.</p>
+          </div>
+          <a class="btn primary" data-tier="payoneer_ach" href="mailto:matiascorrea2024@gmail.com?subject=Payoneer%20USD%20ACH%20Invoice%20(XX-1737)">Request Payoneer ACH Invoice (XX-1737) &rarr;</a>
         </div>
       </div>
     </section>

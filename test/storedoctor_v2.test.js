@@ -312,6 +312,10 @@ test('CRO v5.2: /sprint, /vs and /deal expose 3-field $0-upfront XSS-safe forms,
   assert.ok(sprintHtml.includes('XX-1737'));
   assert.ok(sprintHtml.includes('notify_url='));
   assert.ok(sprintHtml.includes('cancel_return='));
+  assert.ok(sprintHtml.includes('cmd=_xclick'));
+  assert.ok(sprintHtml.includes('cmd=_xclick-subscriptions'));
+  assert.ok(sprintHtml.includes('a3=39.00'));
+  assert.ok(sprintHtml.includes('a3=199.00'));
   assert.ok(sprintHtml.includes('href="#request-sprint"'));
   assert.ok(sprintHtml.includes('$79'));
   assert.ok(sprintHtml.includes('$0 Upfront'));
@@ -394,6 +398,22 @@ test('HTTP server serves v2.0.0 /health, /directory, /sitemap.xml, blocks unsign
     const sm = await fetch(`${base}/sitemap.xml`);
     assert.equal(sm.status, 200);
     assert.ok((await sm.text()).includes('/report/orbitkey.com'));
+
+    const homeRes = await fetch(`${base}/`);
+    assert.equal(homeRes.status, 200);
+    const homeHtml = await homeRes.text();
+    assert.ok(homeHtml.includes('cmd=_xclick'));
+    assert.ok(homeHtml.includes('cmd=_xclick-subscriptions'));
+    assert.ok(homeHtml.includes('a3=39.00'));
+    assert.ok(homeHtml.includes('a3=199.00'));
+    assert.ok(homeHtml.includes('notify_url=https%3A%2F%2Fstoredoctor.storedoctor-ai.workers.dev%2Fapi%2Fpaypal-ipn'));
+    assert.ok(homeHtml.includes('XX-1737'));
+
+    const sprintRes = await fetch(`${base}/sprint`);
+    assert.equal(sprintRes.status, 200);
+    const sprintBody = await sprintRes.text();
+    assert.ok(sprintBody.includes('cmd=_xclick-subscriptions'));
+    assert.ok(sprintBody.includes('notify_url='));
   } finally {
     srv.close();
   }
